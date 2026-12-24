@@ -2,8 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
+import {
+  fetchRemoteSessions,
+  loadSessions,
+  SESSIONS_EVENT,
+  type FocusSession,
+} from "@/lib/sessions";
 import { dayKey, formatDuration, plural } from "@/lib/format";
+import { useAuth } from "./AuthContext";
 
 type DayBucket = {
   key: string;
@@ -47,18 +53,43 @@ function formatSessionTime(ms: number): string {
 }
 
 export default function ProgressView() {
+  const { ready, user } = useAuth();
   const [sessions, setSessions] = useState<FocusSession[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    const update = () => setSessions(loadSessions());
+    if (!ready) return;
+    let cancelled = false;
+    setSessions(null);
+    setLoadError(false);
+
+    const update = () => {
+      if (user) {
+        fetchRemoteSessions()
+          .then((list) => {
+            if (!cancelled) setSessions(list);
+          })
+          .catch(() => {
+            if (!cancelled) {
+              setLoadError(true);
+              setSessions([]);
+            }
+          });
+      } else {
+        setSessions(loadSessions());
+      }
+    };
+
     update();
     window.addEventListener(SESSIONS_EVENT, update);
     window.addEventListener("storage", update);
     return () => {
+      cancelled = true;
       window.removeEventListener(SESSIONS_EVENT, update);
       window.removeEventListener("storage", update);
     };
-  }, []);
+  }, [ready, user, reloadKey]);
 
   const summary = useMemo(() => {
     if (sessions === null) return null;
@@ -122,20 +153,56 @@ export default function ProgressView() {
     return <p className="loading">Loading…</p>;
   }
 
+  const syncNote = user ? (
+    <p className="sync-note">
+      Signed in as <strong>{user.username}</strong>. Your progress is saved to
+      your account.
+    </p>
+  ) : (
+    <p className="sync-note">
+      Progress is saved on this device only.{" "}
+      <Link href="/login">Sign in</Link> to sync it across devices.
+    </p>
+  );
+
+  if (loadError) {
+    return (
+      <div className="progress">
+        {syncNote}
+        <div className="card empty">
+          <h2>Could not load your progress</h2>
+          <p>Check your connection and try again.</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setReloadKey((k) => k + 1)}
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (summary.totalCount === 0) {
     return (
-      <div className="card empty">
-        <h2>No focus sessions yet</h2>
-        <p>Finish one focus timer and it will show up here.</p>
-        <Link href="/" className="btn">
-          Start a timer
-        </Link>
+      <div className="progress">
+        {syncNote}
+        <div className="card empty">
+          <h2>No focus sessions yet</h2>
+          <p>Finish one focus timer and it will show up here.</p>
+          <Link href="/" className="btn">
+            Start a timer
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="progress">
+      {syncNote}
+
       <div className="stats">
         <div className="stat">
           <p className="stat-label">Today</p>

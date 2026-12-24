@@ -5,7 +5,7 @@ export default function ProgressPage() {
     <section className="page">
       <div className="page-head">
         <h1>Your progress</h1>
-        <p>Focus sessions are saved on this device.</p>
+        <p>Completed focus sessions and your recent rhythm.</p>
       </div>
       <ProgressView />
     </section>

@@ -1,0 +1,78 @@
+import { randomUUID } from "node:crypto";
+import { ensureSchema, getPool, isDbConfigured } from "@/lib/db";
+import { getCurrentUser } from "@/lib/server-auth";
+import { jsonError, readJson } from "@/lib/api";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  if (!isDbConfigured()) {
+    return jsonError("Accounts aren't set up on this server yet.", 503);
+  }
+
+  try {
+    await ensureSchema();
+    const user = await getCurrentUser();
+    if (!user) return jsonError("You need to sign in first.", 401);
+
+    const pool = getPool();
+    if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
+
+    const { rows } = await pool.query(
+      `SELECT id, minutes, completed_at
+         FROM focus_sessions
+        WHERE user_id = $1
+        ORDER BY completed_at DESC`,
+      [user.id]
+    );
+
+    return Response.json({
+      sessions: rows.map((row) => ({
+        id: String(row.id),
+        minutes: Number(row.minutes),
+        completedAt: Number(row.completed_at),
+      })),
+    });
+  } catch (error) {
+    console.error("Failed to load sessions:", error);
+    return jsonError("Could not load your progress.", 500);
+  }
+}
+
+export async function POST(request: Request) {
+  if (!isDbConfigured()) {
+    return jsonError("Accounts aren't set up on this server yet.", 503);
+  }
+
+  try {
+    await ensureSchema();
+    const user = await getCurrentUser();
+    if (!user) return jsonError("You need to sign in first.", 401);
+
+    const pool = getPool();
+    if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
+
+    const body = await readJson(request);
+    if (!body) return jsonError("Invalid request.", 400);
+
+    const minutes = Number(body.minutes);
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
+      return jsonError("Minutes must be a whole number between 1 and 180.", 400);
+    }
+
+    const id = randomUUID();
+    const completedAt = Date.now();
+    await pool.query(
+      "INSERT INTO focus_sessions (id, user_id, minutes, completed_at) VALUES ($1, $2, $3, $4)",
+      [id, user.id, minutes, completedAt]
+    );
+
+    return Response.json(
+      { session: { id, minutes, completedAt } },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("Failed to save session:", error);
+    return jsonError("Could not save your session.", 500);
+  }
+}

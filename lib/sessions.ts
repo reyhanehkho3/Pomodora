@@ -44,3 +44,33 @@ export function addFocusSession(minutes: number) {
   sessions.push({ id, completedAt: Date.now(), minutes });
   saveSessions(sessions);
 }
+
+export async function fetchRemoteSessions(): Promise<FocusSession[]> {
+  const res = await fetch("/api/sessions", {
+    cache: "no-store",
+    credentials: "same-origin",
+  });
+  if (res.status === 401) return [];
+  if (!res.ok) throw new Error("Failed to load sessions");
+  const data = (await res.json()) as { sessions?: unknown };
+  if (!Array.isArray(data.sessions)) return [];
+  return data.sessions.filter(
+    (s): s is FocusSession =>
+      !!s &&
+      typeof s === "object" &&
+      typeof (s as FocusSession).id === "string" &&
+      typeof (s as FocusSession).completedAt === "number" &&
+      typeof (s as FocusSession).minutes === "number"
+  );
+}
+
+export async function addRemoteSession(minutes: number): Promise<void> {
+  const res = await fetch("/api/sessions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ minutes }),
+  });
+  if (!res.ok) throw new Error("Failed to save session");
+  window.dispatchEvent(new Event(SESSIONS_EVENT));
+}

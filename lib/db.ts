@@ -1,0 +1,65 @@
+import { Pool } from "pg";
+
+const globalForDb = globalThis as unknown as { pomodoroPool?: Pool };
+
+export function isDbConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
+export function getPool(): Pool | null {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) return null;
+  if (!globalForDb.pomodoroPool) {
+    globalForDb.pomodoroPool = new Pool({ connectionString, max: 5 });
+  }
+  return globalForDb.pomodoroPool;
+}
+
+let schemaReady: Promise<void> | null = null;
+
+export async function ensureSchema(): Promise<boolean> {
+  const pool = getPool();
+  if (!pool) return false;
+
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS users (
+          id SERIAL PRIMARY KEY,
+          username TEXT NOT NULL UNIQUE,
+          password_hash TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS auth_sessions (
+          token_hash TEXT PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          expires_at BIGINT NOT NULL
+        )
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS focus_sessions (
+          id TEXT PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          minutes INTEGER NOT NULL,
+          completed_at BIGINT NOT NULL
+        )
+      `);
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS focus_sessions_user_completed_idx
+        ON focus_sessions (user_id, completed_at DESC)
+      `);
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS auth_sessions_user_idx
+        ON auth_sessions (user_id)
+      `);
+    })().catch((error) => {
+      schemaReady = null;
+      throw error;
+    });
+  }
+
+  await schemaReady;
+  return true;
+}

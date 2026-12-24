@@ -112,6 +112,60 @@ a {
   box-shadow: 0 1px 3px rgba(42, 35, 32, 0.1);
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.account-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 9px;
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.account-btn:hover {
+  background: #f1e9e1;
+  color: var(--ink);
+}
+
+.account-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  white-space: nowrap;
+  transition: filter 0.15s;
+}
+
+.account-link:hover {
+  filter: brightness(0.96);
+}
+
 .main {
   padding-top: 40px;
   padding-bottom: 64px;
@@ -469,6 +523,125 @@ a {
   padding: 48px 0;
 }
 
+/* Account */
+.auth-card {
+  --mode-color: var(--accent);
+  --mode-soft: var(--accent-soft);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-tabs {
+  display: flex;
+  background: #f4ede6;
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+}
+
+.auth-tab {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 9px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.auth-tab:hover {
+  color: var(--ink);
+}
+
+.auth-tab[aria-selected="true"] {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(42, 35, 32, 0.1);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field input {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: #faf7f3;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.field input::placeholder {
+  color: #b3a69c;
+}
+
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--card);
+}
+
+.auth-form .btn {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.form-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: #a63726;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.sync-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.sync-note a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.sync-note a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 640px) {
   .main {
     padding-top: 24px;
@@ -481,7 +654,28 @@ a {
   }
 
   .nav-link {
-    padding: 7px 13px;
+    padding: 7px 11px;
+  }
+
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  .account-name {
+    display: none;
+  }
+
+  .account-btn {
+    padding: 6px;
+  }
+
+  .account-link {
+    padding: 7px 11px;
   }
 
   .stats {

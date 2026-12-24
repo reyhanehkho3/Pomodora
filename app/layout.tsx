@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Nav from "@/components/Nav";
+import { AuthProvider } from "@/components/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,8 +14,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <Nav />
-        <main className="container main">{children}</main>
+        <AuthProvider>
+          <Nav />
+          <main className="container main">{children}</main>
+        </AuthProvider>
       </body>
     </html>
   );

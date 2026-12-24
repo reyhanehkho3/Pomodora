@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addFocusSession } from "@/lib/sessions";
+import { addFocusSession, addRemoteSession } from "@/lib/sessions";
 import { formatClock, plural } from "@/lib/format";
+import { useAuth } from "./AuthContext";
 
 type Mode = "focus" | "short" | "long";
 
@@ -70,6 +71,8 @@ export default function Timer() {
   const [state, setState] = useState<TimerState>(INITIAL);
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
+  const { user } = useAuth();
+  const loggedIn = Boolean(user);
 
   // Restore the last timer state from this browser.
   useEffect(() => {
@@ -156,7 +159,13 @@ export default function Timer() {
       playBeep();
 
       if (state.mode === "focus") {
-        addFocusSession(FOCUS_MINUTES);
+        if (loggedIn) {
+          void addRemoteSession(FOCUS_MINUTES).catch(() => {
+            addFocusSession(FOCUS_MINUTES);
+          });
+        } else {
+          addFocusSession(FOCUS_MINUTES);
+        }
         const nextCycle = state.cycle + 1;
         if (nextCycle >= 4) {
           setState({
@@ -192,7 +201,7 @@ export default function Timer() {
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [state.running, state.endAt, state.mode, state.cycle]);
+  }, [state.running, state.endAt, state.mode, state.cycle, loggedIn]);
 
   // Show the time in the browser tab while the timer runs.
   useEffect(() => {
