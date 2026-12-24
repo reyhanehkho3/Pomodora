@@ -233,7 +233,6 @@ a {
   gap: 4px;
 }
 
-.account-trigger,
 .account-btn {
   display: inline-flex;
   align-items: center;
@@ -253,29 +252,9 @@ a {
   transition: background 0.15s, color 0.15s;
 }
 
-.account-trigger {
-  max-width: 140px;
-  gap: 5px;
-  color: var(--ink);
-}
-
-.account-trigger:hover,
-.account-trigger[aria-expanded="true"],
 .account-btn:hover {
   background: var(--surface-3);
   color: var(--ink);
-}
-
-.account-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-caret {
-  font-size: 0.65rem;
-  line-height: 1;
-  color: var(--muted);
 }
 
 .account-link {

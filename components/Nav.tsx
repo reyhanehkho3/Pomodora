@@ -146,24 +146,6 @@ export default function Nav() {
                 <div className="account">
                   <button
                     type="button"
-                    className="account-trigger"
-                    onClick={() => setSettingsOpen((open) => !open)}
-                    aria-haspopup="dialog"
-                    aria-expanded={settingsOpen}
-                    aria-controls="settings-panel"
-                    title={
-                      user.email
-                        ? `${user.username} · ${user.email}`
-                        : user.username
-                    }
-                  >
-                    <span className="account-name">{user.username}</span>
-                    <span className="account-caret" aria-hidden="true">
-                      ▾
-                    </span>
-                  </button>
-                  <button
-                    type="button"
                     className="account-btn"
                     onClick={() => void logout()}
                   >
