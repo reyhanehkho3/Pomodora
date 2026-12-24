@@ -1,0 +1,46 @@
+export type FocusSession = {
+  id: string;
+  completedAt: number;
+  minutes: number;
+};
+
+const SESSIONS_KEY = "pomodoro.sessions.v1";
+export const SESSIONS_EVENT = "pomodoro:sessions";
+
+export function loadSessions(): FocusSession[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(SESSIONS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (s): s is FocusSession =>
+        !!s &&
+        typeof s.id === "string" &&
+        typeof s.completedAt === "number" &&
+        typeof s.minutes === "number"
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveSessions(sessions: FocusSession[]) {
+  try {
+    window.localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+    window.dispatchEvent(new Event(SESSIONS_EVENT));
+  } catch {
+    // Storage can be full or blocked. The timer still works.
+  }
+}
+
+export function addFocusSession(minutes: number) {
+  const sessions = loadSessions();
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  sessions.push({ id, completedAt: Date.now(), minutes });
+  saveSessions(sessions);
+}
