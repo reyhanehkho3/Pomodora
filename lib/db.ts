@@ -27,9 +27,33 @@ export async function ensureSchema(): Promise<boolean> {
         CREATE TABLE IF NOT EXISTS users (
           id SERIAL PRIMARY KEY,
           username TEXT NOT NULL UNIQUE,
+          email TEXT,
           password_hash TEXT NOT NULL,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `);
+      await pool.query(`
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT
+      `);
+      await pool.query(`
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS public_id TEXT
+      `);
+      await pool.query(`
+        UPDATE users
+           SET public_id = gen_random_uuid()::text
+         WHERE public_id IS NULL
+      `);
+      await pool.query(`
+        ALTER TABLE users
+          ALTER COLUMN public_id SET DEFAULT gen_random_uuid()::text
+      `);
+      await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS users_public_id_idx
+        ON users (public_id)
+      `);
+      await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx
+        ON users (LOWER(email))
       `);
       await pool.query(`
         CREATE TABLE IF NOT EXISTS auth_sessions (

@@ -42,6 +42,13 @@ export function normalizeUsername(value: unknown): string | null {
   return /^[a-z0-9_]{3,20}$/.test(username) ? username : null;
 }
 
+export function normalizeEmail(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  if (email.length < 5 || email.length > 254) return null;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+}
+
 export function isValidPassword(value: unknown): value is string {
   return (
     typeof value === "string" && value.length >= 6 && value.length <= 100

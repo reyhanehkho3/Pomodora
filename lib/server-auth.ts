@@ -6,7 +6,12 @@ import { hashToken } from "./auth";
 export const SESSION_COOKIE = "pomodoro_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
-export type AuthUser = { id: number; username: string };
+export type AuthUser = {
+  id: number;
+  publicId: string;
+  username: string;
+  email: string | null;
+};
 
 export async function createSession(userId: number): Promise<void> {
   await ensureSchema();
@@ -45,7 +50,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
   const tokenHash = hashToken(token);
   const { rows } = await pool.query(
-    `SELECT u.id, u.username, s.expires_at
+    `SELECT u.id, u.public_id, u.username, u.email, s.expires_at
        FROM auth_sessions s
        JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1`,
@@ -61,7 +66,12 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     return null;
   }
 
-  return { id: Number(row.id), username: String(row.username) };
+  return {
+    id: Number(row.id),
+    publicId: row.public_id ? String(row.public_id) : String(row.id),
+    username: String(row.username),
+    email: row.email ? String(row.email) : null,
+  };
 }
 
 export async function destroySession(): Promise<void> {

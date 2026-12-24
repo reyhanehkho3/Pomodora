@@ -9,7 +9,11 @@ import {
   useState,
 } from "react";
 
-export type AccountUser = { username: string };
+export type AccountUser = {
+  id: string;
+  username: string;
+  email: string | null;
+};
 
 type AuthContextValue = {
   ready: boolean;

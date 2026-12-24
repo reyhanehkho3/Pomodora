@@ -13,7 +13,13 @@ export async function GET() {
     const user = await getCurrentUser();
     return Response.json({
       configured: true,
-      user: user ? { username: user.username } : null,
+      user: user
+        ? {
+            id: user.publicId,
+            username: user.username,
+            email: user.email,
+          }
+        : null,
     });
   } catch (error) {
     console.error("Failed to load account:", error);
