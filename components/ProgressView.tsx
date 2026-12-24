@@ -18,7 +18,6 @@ type DayBucket = {
   sessions: number;
   minutes: number;
   isCurrent: boolean;
-  day?: number;
 };
 
 type Range = "week" | "month" | "year";
@@ -28,19 +27,11 @@ type RangeChart = {
   max: number;
 };
 
-type MonthChart = RangeChart & {
-  leading: number;
-  trailing: number;
-  label: string;
-};
-
 const RANGES: { id: Range; label: string }[] = [
   { id: "week", label: "This week" },
   { id: "month", label: "This month" },
   { id: "year", label: "This year" },
 ];
-
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const AXIS_MAXES = [
   10, 20, 30, 40, 50, 60, 90, 120, 180, 240, 300, 360, 480, 600, 720, 900,
@@ -66,18 +57,10 @@ function formatAxis(minutes: number): string {
   return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}h`;
 }
 
-function heatLevel(minutes: number, max: number): number {
-  if (minutes <= 0 || max <= 0) return 0;
-  const ratio = minutes / max;
-  if (ratio <= 0.25) return 1;
-  if (ratio <= 0.5) return 2;
-  if (ratio <= 0.75) return 3;
-  return 4;
-}
-
 function tooltipAlign(index: number, length: number): string {
-  if (index <= 1) return "align-left";
-  if (index >= length - 2) return "align-right";
+  const edge = length >= 20 ? 9 : 2;
+  if (index < edge) return "align-left";
+  if (index >= length - edge) return "align-right";
   return "";
 }
 
@@ -124,12 +107,24 @@ function ChartEmpty({ message }: { message: string }) {
   );
 }
 
-function BarChart({ buckets, max }: { buckets: DayBucket[]; max: number }) {
+function BarChart({
+  buckets,
+  max,
+  dense = false,
+}: {
+  buckets: DayBucket[];
+  max: number;
+  dense?: boolean;
+}) {
   const axisMax = niceMax(max);
   const mid = axisMax / 2;
 
   return (
-    <div className="bar-chart" role="group" aria-label="Focused time bar chart">
+    <div
+      className={dense ? "bar-chart dense" : "bar-chart"}
+      role="group"
+      aria-label="Focused time bar chart"
+    >
       <div className="bar-y-axis" aria-hidden="true">
         <span>{formatAxis(axisMax)}</span>
         <span>{formatAxis(mid)}</span>
@@ -186,70 +181,6 @@ function BarChart({ buckets, max }: { buckets: DayBucket[]; max: number }) {
           ))}
         </div>
       </div>
-    </div>
-  );
-}
-
-function MonthHeatmap({ chart }: { chart: MonthChart }) {
-  const { buckets, max, leading, trailing, label } = chart;
-
-  return (
-    <div className="heatmap-wrap">
-      <p className="heatmap-caption">{label}</p>
-      <div className="heatmap" role="group" aria-label={`Daily activity for ${label}`}>
-        <div className="heatmap-weekdays" aria-hidden="true">
-          {WEEKDAYS.map((day) => (
-            <span key={day}>{day}</span>
-          ))}
-        </div>
-        <div className="heatmap-grid">
-          {Array.from({ length: leading }).map((_, index) => (
-            <span
-              key={`leading-${index}`}
-              className="heatmap-blank"
-              aria-hidden="true"
-            />
-          ))}
-          {buckets.map((day, index) => {
-            const column = (leading + index) % 7;
-            const align = tooltipAlign(column, 7);
-            const level = heatLevel(day.minutes, max);
-            return (
-              <div
-                key={day.key}
-                className={`heatmap-cell level-${level}${day.isCurrent ? " is-current" : ""}`}
-                tabIndex={0}
-                aria-label={`${day.fullLabel}: ${formatDuration(day.minutes)} focused, ${plural(day.sessions, "session")}`}
-              >
-                <span className="heatmap-day" aria-hidden="true">
-                  {day.day}
-                </span>
-                <span
-                  className={`chart-tip${align ? ` ${align}` : ""}`}
-                  role="tooltip"
-                  aria-hidden="true"
-                >
-                  <strong>{day.fullLabel}</strong>
-                  <span>{formatDuration(day.minutes)} focused</span>
-                  <span>{plural(day.sessions, "session")}</span>
-                </span>
-              </div>
-            );
-          })}
-          {Array.from({ length: trailing }).map((_, index) => (
-            <span
-              key={`trailing-${index}`}
-              className="heatmap-blank"
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-      </div>
-      {max === 0 ? (
-        <p className="chart-empty-note">
-          No focus time yet this month. <Link href="/">Start a timer</Link>
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -351,8 +282,6 @@ export default function ProgressView() {
 
     const year = today.getFullYear();
     const monthIndex = today.getMonth();
-    const firstOfMonth = new Date(year, monthIndex, 1);
-    const leading = (firstOfMonth.getDay() + 6) % 7;
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
     const month: DayBucket[] = [];
     for (let day = 1; day <= daysInMonth; day += 1) {
@@ -361,7 +290,6 @@ export default function ProgressView() {
       const bucket = byDay.get(key);
       month.push({
         key,
-        day,
         label: String(day),
         fullLabel: d.toLocaleDateString(undefined, {
           weekday: "short",
@@ -373,7 +301,6 @@ export default function ProgressView() {
         isCurrent: key === todayKey,
       });
     }
-    const trailing = (7 - ((leading + daysInMonth) % 7)) % 7;
 
     const yearBuckets: DayBucket[] = [];
     for (let m = 0; m < 12; m += 1) {
@@ -410,15 +337,7 @@ export default function ProgressView() {
       streak: computeStreak(new Set(byDay.keys())),
       charts: {
         week: makeChart(week),
-        month: {
-          ...makeChart(month),
-          leading,
-          trailing,
-          label: firstOfMonth.toLocaleDateString(undefined, {
-            month: "long",
-            year: "numeric",
-          }),
-        },
+        month: makeChart(month),
         year: makeChart(yearBuckets),
       },
       recent,
@@ -516,7 +435,15 @@ export default function ProgressView() {
           ) : null}
 
           {range === "month" ? (
-            <MonthHeatmap chart={summary.charts.month} />
+            chart.max > 0 ? (
+              <BarChart
+                buckets={summary.charts.month.buckets}
+                max={summary.charts.month.max}
+                dense
+              />
+            ) : (
+              <ChartEmpty message="No focus time yet this month." />
+            )
           ) : null}
 
           {range === "year" ? (
