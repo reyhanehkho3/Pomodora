@@ -490,6 +490,20 @@ export default function ProfilePanel({ onClose }: { onClose: () => void }) {
               </ul>
             )}
           </section>
+
+          <section className="profile-section profile-support">
+            <h3>Help &amp; feedback</h3>
+            <p className="profile-help">
+              Found a bug, have an idea for a feature, or just want to share a
+              comment? Send a note and I&apos;ll take a look.
+            </p>
+            <a
+              className="profile-support-link"
+              href="mailto:rkhosravi8506@gmail.com?subject=Pomodora%20feedback"
+            >
+              rkhosravi8506@gmail.com
+            </a>
+          </section>
         </div>
 
         <div className="profile-footer">

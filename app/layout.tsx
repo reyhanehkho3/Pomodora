@@ -24,6 +24,26 @@ export default function RootLayout({
         <AuthProvider>
           <Nav />
           <main className="container main">{children}</main>
+          <footer className="site-footer">
+            <div className="container footer-inner">
+              <p className="footer-copy">
+                © {new Date().getFullYear()} Reyhaneh Khosravi · Pomodora. All
+                rights reserved.
+              </p>
+              <div className="footer-meta">
+                <p className="footer-note">
+                  Please do not copy or republish this project as your own
+                  without permission.
+                </p>
+                <p className="footer-note">
+                  Help &amp; permissions:{" "}
+                  <a href="mailto:rkhosravi8506@gmail.com">
+                    rkhosravi8506@gmail.com
+                  </a>
+                </p>
+              </div>
+            </div>
+          </footer>
         </AuthProvider>
       </body>
     </html>
