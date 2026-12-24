@@ -12,6 +12,14 @@ import {
   updateRemoteTask,
   type Task,
 } from "@/lib/tasks";
+import {
+  addLocalSpace,
+  addRemoteSpace,
+  fetchRemoteSpaces,
+  loadSpaces,
+  SPACES_EVENT,
+  type Space,
+} from "@/lib/spaces";
 import { formatClock, plural } from "@/lib/format";
 import { useAuth } from "./AuthContext";
 
@@ -42,6 +50,7 @@ type TimerState = {
   endAt: number | null;
   cycle: number;
   taskId: string | null;
+  spaceId: string | null;
 };
 
 const INITIAL: TimerState = {
@@ -51,6 +60,7 @@ const INITIAL: TimerState = {
   endAt: null,
   cycle: 0,
   taskId: null,
+  spaceId: null,
 };
 
 function playBeep() {
@@ -82,14 +92,15 @@ function playBeep() {
 function recordFocus(
   minutes: number,
   loggedIn: boolean,
-  taskId: string | null
+  taskId: string | null,
+  spaceId: string | null
 ) {
   if (loggedIn) {
-    void addRemoteSession(minutes, taskId).catch(() =>
-      addFocusSession(minutes, taskId)
+    void addRemoteSession(minutes, taskId, spaceId).catch(() =>
+      addFocusSession(minutes, taskId, spaceId)
     );
   } else {
-    addFocusSession(minutes, taskId);
+    addFocusSession(minutes, taskId, spaceId);
   }
 }
 
@@ -97,6 +108,11 @@ export default function Timer() {
   const [state, setState] = useState<TimerState>(INITIAL);
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
+  const [spaces, setSpaces] = useState<Space[]>([]);
+  const [spaceName, setSpaceName] = useState("");
+  const [spaceFormOpen, setSpaceFormOpen] = useState(false);
+  const [spaceBusy, setSpaceBusy] = useState(false);
+  const [spaceError, setSpaceError] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [taskTitle, setTaskTitle] = useState("");
   const [taskBusy, setTaskBusy] = useState(false);
@@ -119,6 +135,7 @@ export default function Timer() {
             ? Math.floor(saved.cycle)
             : 0;
         const taskId = typeof saved.taskId === "string" ? saved.taskId : null;
+        const spaceId = typeof saved.spaceId === "string" ? saved.spaceId : null;
 
         if (saved.running && typeof saved.endAt === "number") {
           const left = Math.ceil((saved.endAt - Date.now()) / 1000);
@@ -130,6 +147,7 @@ export default function Timer() {
               endAt: saved.endAt,
               cycle,
               taskId,
+              spaceId,
             });
           } else {
             // The timer ended while the tab was closed. Do not count it.
@@ -140,6 +158,7 @@ export default function Timer() {
               endAt: null,
               cycle,
               taskId,
+              spaceId,
             });
           }
         } else {
@@ -154,6 +173,7 @@ export default function Timer() {
             endAt: null,
             cycle,
             taskId,
+            spaceId,
           });
         }
       }
@@ -181,11 +201,19 @@ export default function Timer() {
     const applyTasks = (list: Task[]) => {
       if (cancelled) return;
       setTasks(list);
-      setState((current) =>
-        current.taskId && !list.some((task) => task.id === current.taskId)
-          ? { ...current, taskId: null }
-          : current
-      );
+      setState((current) => {
+        if (!current.taskId) return current;
+        const selected = list.find((task) => task.id === current.taskId);
+        if (!selected) return { ...current, taskId: null };
+        if (
+          current.spaceId &&
+          selected.spaceId &&
+          selected.spaceId !== current.spaceId
+        ) {
+          return { ...current, taskId: null };
+        }
+        return current;
+      });
     };
 
     const update = () => {
@@ -210,6 +238,45 @@ export default function Timer() {
     };
   }, [authReady, user]);
 
+  // Load spaces for the current account or this browser.
+  useEffect(() => {
+    if (!authReady) return;
+    let cancelled = false;
+
+    const applySpaces = (list: Space[]) => {
+      if (cancelled) return;
+      setSpaces(list);
+      setState((current) => {
+        const keep =
+          current.spaceId && list.some((space) => space.id === current.spaceId);
+        const spaceId = keep ? current.spaceId : list[0]?.id ?? null;
+        if (spaceId === current.spaceId) return current;
+        return { ...current, spaceId, taskId: null };
+      });
+    };
+
+    const update = () => {
+      if (user) {
+        fetchRemoteSpaces()
+          .then(applySpaces)
+          .catch(() => {
+            if (!cancelled) setSpaces([]);
+          });
+      } else {
+        applySpaces(loadSpaces());
+      }
+    };
+
+    update();
+    window.addEventListener(SPACES_EVENT, update);
+    window.addEventListener("storage", update);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(SPACES_EVENT, update);
+      window.removeEventListener("storage", update);
+    };
+  }, [authReady, user]);
+
   // Count down while the timer runs.
   useEffect(() => {
     if (!state.running || state.endAt === null) return;
@@ -230,7 +297,7 @@ export default function Timer() {
       playBeep();
 
       if (state.mode === "focus") {
-        recordFocus(FOCUS_MINUTES, loggedIn, state.taskId);
+        recordFocus(FOCUS_MINUTES, loggedIn, state.taskId, state.spaceId);
         const nextCycle = state.cycle + 1;
         if (nextCycle >= 4) {
           setState({
@@ -240,6 +307,7 @@ export default function Timer() {
             endAt: null,
             cycle: 0,
             taskId: state.taskId,
+            spaceId: state.spaceId,
           });
           setMessage("Focus session done. Take a long break.");
         } else {
@@ -250,6 +318,7 @@ export default function Timer() {
             endAt: null,
             cycle: nextCycle,
             taskId: state.taskId,
+            spaceId: state.spaceId,
           });
           setMessage("Focus session done. Take a short break.");
         }
@@ -261,6 +330,7 @@ export default function Timer() {
           endAt: null,
           cycle: state.cycle,
           taskId: state.taskId,
+          spaceId: state.spaceId,
         });
         setMessage("Break is over. Ready for the next focus session.");
       }
@@ -269,7 +339,7 @@ export default function Timer() {
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [state.running, state.endAt, state.mode, state.cycle, state.taskId, loggedIn]);
+  }, [state.running, state.endAt, state.mode, state.cycle, state.taskId, state.spaceId, loggedIn]);
 
   // Show the time in the browser tab while the timer runs.
   useEffect(() => {
@@ -286,6 +356,15 @@ export default function Timer() {
   const atStart = state.secondsLeft === duration && !state.running;
   const canSwitchMode = atStart;
   const canChangeTask = atStart && state.mode === "focus";
+  const canChangeSpace = atStart;
+  const activeSpace =
+    spaces.find((space) => space.id === state.spaceId) ?? spaces[0] ?? null;
+  const activeSpaceId = activeSpace?.id ?? null;
+  const spaceTasks = activeSpace
+    ? tasks.filter(
+        (task) => task.spaceId === activeSpace.id || !task.spaceId
+      )
+    : tasks;
 
   function toggle() {
     setMessage("");
@@ -321,7 +400,7 @@ export default function Timer() {
         : duration - state.secondsLeft;
     const minutes = Math.max(1, Math.round(elapsedSeconds / 60));
     if (elapsedSeconds > 0) {
-      recordFocus(minutes, loggedIn, state.taskId);
+      recordFocus(minutes, loggedIn, state.taskId, state.spaceId);
       setMessage(`Saved ${plural(minutes, "minute")} of focus.`);
     } else {
       setMessage("");
@@ -352,16 +431,56 @@ export default function Timer() {
     setState((s) => ({ ...s, taskId: taskId || null }));
   }
 
+  function selectSpace(spaceId: string) {
+    if (!canChangeSpace || spaceId === activeSpaceId) return;
+    setMessage("");
+    setSpaceError("");
+    setState((s) => ({ ...s, spaceId, taskId: null }));
+  }
+
+  async function handleAddSpace(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = spaceName.trim();
+    if (!name || spaceBusy) return;
+    setSpaceError("");
+    setSpaceBusy(true);
+    try {
+      const created = loggedIn
+        ? await addRemoteSpace(name)
+        : addLocalSpace(name);
+      setSpaceName("");
+      setSpaceFormOpen(false);
+      setSpaces((current) =>
+        current.some((space) => space.id === created.id)
+          ? current
+          : [...current, created]
+      );
+      if (canChangeSpace) {
+        setState((s) => ({ ...s, spaceId: created.id, taskId: null }));
+      }
+    } catch (error) {
+      setSpaceError(
+        error instanceof Error ? error.message : "Could not add your space."
+      );
+    } finally {
+      setSpaceBusy(false);
+    }
+  }
+
   async function handleAddTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const title = taskTitle.trim();
     if (!title || taskBusy) return;
+    if (!activeSpaceId) {
+      setTaskError("Create a space first.");
+      return;
+    }
     setTaskError("");
     setTaskBusy(true);
     try {
       const created = loggedIn
-        ? await addRemoteTask(title)
-        : addLocalTask(title);
+        ? await addRemoteTask(title, activeSpaceId)
+        : addLocalTask(title, activeSpaceId);
       setTaskTitle("");
       if (canChangeTask && !state.taskId) {
         setState((s) => ({ ...s, taskId: created.id }));
@@ -400,7 +519,7 @@ export default function Timer() {
       : state.mode === "short"
         ? "Short break · 5 min"
         : "Long break · 15 min";
-  const openTaskCount = tasks.filter((task) => !task.completed).length;
+  const openTaskCount = spaceTasks.filter((task) => !task.completed).length;
 
   return (
     <div className="focus-layout">
@@ -429,7 +548,9 @@ export default function Timer() {
 
         {state.mode === "focus" ? (
           <label className="timer-task">
-            <span>Task</span>
+            <span>
+              {activeSpace ? `Task in ${activeSpace.name}` : "Task"}
+            </span>
             <select
               value={state.taskId ?? ""}
               onChange={(event) => selectTask(event.target.value)}
@@ -441,7 +562,7 @@ export default function Timer() {
               }
             >
               <option value="">No task</option>
-              {tasks.map((task) => (
+              {spaceTasks.map((task) => (
                 <option key={task.id} value={task.id}>
                   {task.completed ? `${task.title} (done)` : task.title}
                 </option>
@@ -491,9 +612,80 @@ export default function Timer() {
       </div>
 
       <aside className="card task-sidebar" aria-labelledby="tasks-title">
+        <div className="space-head">
+          <h2 id="spaces-title">Spaces</h2>
+          <button
+            type="button"
+            className="space-new-btn"
+            onClick={() => {
+              setSpaceFormOpen((open) => !open);
+              setSpaceError("");
+            }}
+            aria-expanded={spaceFormOpen}
+            aria-controls="space-add-form"
+          >
+            {spaceFormOpen ? "Cancel" : "+ New space"}
+          </button>
+        </div>
+        {spaces.length > 0 ? (
+          <div className="space-tabs" role="group" aria-label="Spaces">
+            {spaces.map((space) => {
+              const selected = activeSpaceId === space.id;
+              return (
+                <button
+                  key={space.id}
+                  type="button"
+                  className="space-tab"
+                  data-space-color={space.color}
+                  aria-pressed={selected}
+                  onClick={() => selectSpace(space.id)}
+                  disabled={!canChangeSpace && !selected}
+                  title={
+                    !canChangeSpace && !selected
+                      ? "Finish or reset the timer to switch spaces"
+                      : undefined
+                  }
+                >
+                  <span className="space-dot" aria-hidden="true" />
+                  <span className="space-tab-name">{space.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        {spaceFormOpen ? (
+          <form
+            id="space-add-form"
+            className="space-add"
+            onSubmit={handleAddSpace}
+          >
+            <input
+              type="text"
+              value={spaceName}
+              onChange={(event) => setSpaceName(event.target.value)}
+              aria-label="New space name"
+              placeholder="New space (e.g. Work)"
+              maxLength={30}
+              autoFocus
+              required
+            />
+            <button
+              type="submit"
+              className="space-add-btn"
+              disabled={spaceBusy || !spaceName.trim()}
+            >
+              {spaceBusy ? "Adding…" : "Create"}
+            </button>
+          </form>
+        ) : null}
+        {spaceError ? (
+          <p className="profile-msg error task-error" role="alert">
+            {spaceError}
+          </p>
+        ) : null}
         <div className="task-head">
           <h2 id="tasks-title">Tasks</h2>
-          {tasks.length > 0 ? (
+          {spaceTasks.length > 0 ? (
             <span className="task-count">{plural(openTaskCount, "open task")}</span>
           ) : null}
         </div>
@@ -503,14 +695,17 @@ export default function Timer() {
             value={taskTitle}
             onChange={(event) => setTaskTitle(event.target.value)}
             aria-label="New task"
-            placeholder="Add a task…"
+            placeholder={
+              activeSpace ? `Add a task to ${activeSpace.name}…` : "Add a task…"
+            }
             maxLength={120}
+            disabled={!activeSpaceId}
             required
           />
           <button
             type="submit"
             className="task-add-btn"
-            disabled={taskBusy || !taskTitle.trim()}
+            disabled={taskBusy || !taskTitle.trim() || !activeSpaceId}
           >
             {taskBusy ? "Adding…" : "Add"}
           </button>
@@ -520,13 +715,16 @@ export default function Timer() {
             {taskError}
           </p>
         ) : null}
-        {tasks.length === 0 ? (
+        {!activeSpaceId ? (
+          <p className="task-empty">Create a space to start adding tasks.</p>
+        ) : spaceTasks.length === 0 ? (
           <p className="task-empty">
-            No tasks yet. Add one to label your focus sessions.
+            No tasks in {activeSpace?.name ?? "this space"} yet. Add one to label
+            your focus sessions.
           </p>
         ) : (
           <ul className="task-list">
-            {tasks.map((task) => (
+            {spaceTasks.map((task) => (
               <li
                 key={task.id}
                 className={task.completed ? "task-row done" : "task-row"}

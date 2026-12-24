@@ -11,6 +11,7 @@ function mapTask(row: Record<string, unknown>) {
     title: String(row.title),
     completed: Boolean(row.completed),
     createdAt: Number(row.created_at),
+    spaceId: row.space_id ? String(row.space_id) : null,
   };
 }
 
@@ -28,7 +29,7 @@ export async function GET() {
     if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
 
     const { rows } = await pool.query(
-      `SELECT id, title, completed, created_at
+      `SELECT id, title, completed, created_at, space_id
          FROM tasks
         WHERE user_id = $1
         ORDER BY created_at DESC`,
@@ -64,16 +65,54 @@ export async function POST(request: Request) {
       return jsonError("Task names can be up to 120 characters.", 400);
     }
 
+    let spaceId = typeof body.spaceId === "string" ? body.spaceId.trim() : "";
+    if (spaceId) {
+      const space = await pool.query(
+        "SELECT 1 FROM spaces WHERE id = $1 AND user_id = $2",
+        [spaceId, user.id]
+      );
+      if (space.rows.length === 0) {
+        return jsonError("That space no longer exists.", 400);
+      }
+    } else {
+      const existing = await pool.query(
+        `SELECT id FROM spaces
+          WHERE user_id = $1
+          ORDER BY (name = 'General') DESC, created_at ASC
+          LIMIT 1`,
+        [user.id]
+      );
+      if (existing.rows[0]) {
+        spaceId = String(existing.rows[0].id);
+      } else {
+        spaceId = randomUUID();
+        await pool.query(
+          `INSERT INTO spaces (id, user_id, name, color, created_at)
+           VALUES ($1, $2, 'General', 'coral', $3)
+           ON CONFLICT DO NOTHING`,
+          [spaceId, user.id, Date.now()]
+        );
+        const fallback = await pool.query(
+          `SELECT id FROM spaces
+            WHERE user_id = $1
+            ORDER BY (name = 'General') DESC, created_at ASC
+            LIMIT 1`,
+          [user.id]
+        );
+        spaceId = fallback.rows[0] ? String(fallback.rows[0].id) : spaceId;
+      }
+    }
+
     const id = randomUUID();
     const createdAt = Date.now();
     await pool.query(
-      `INSERT INTO tasks (id, user_id, title, completed, created_at)
-       VALUES ($1, $2, $3, FALSE, $4)`,
-      [id, user.id, title, createdAt]
+      `INSERT INTO tasks (id, user_id, title, completed, created_at, space_id)
+       VALUES ($1, $2, $3, FALSE, $4, $5)`,
+      [id, user.id, title, createdAt, spaceId]
     );
 
     return Response.json(
-      { task: { id, title, completed: false, createdAt } },
+      { task: { id, title, completed: false, createdAt, spaceId } },
       { status: 201 }
     );
   } catch (error) {
@@ -99,16 +138,33 @@ export async function PATCH(request: Request) {
     if (!body) return jsonError("Invalid request.", 400);
 
     const id = typeof body.id === "string" ? body.id : "";
-    if (!id || typeof body.completed !== "boolean") {
+    const hasCompleted = typeof body.completed === "boolean";
+    const requestedSpaceId =
+      typeof body.spaceId === "string" ? body.spaceId.trim() : "";
+    const hasSpace = requestedSpaceId !== "";
+    if (!id || (!hasCompleted && !hasSpace)) {
       return jsonError("Invalid task update.", 400);
+    }
+
+    let spaceId: string | null = null;
+    if (hasSpace) {
+      spaceId = requestedSpaceId;
+      const space = await pool.query(
+        "SELECT 1 FROM spaces WHERE id = $1 AND user_id = $2",
+        [spaceId, user.id]
+      );
+      if (space.rows.length === 0) {
+        return jsonError("That space no longer exists.", 400);
+      }
     }
 
     const { rows } = await pool.query(
       `UPDATE tasks
-          SET completed = $1
-        WHERE id = $2 AND user_id = $3
-        RETURNING id, title, completed, created_at`,
-      [body.completed, id, user.id]
+          SET completed = COALESCE($1::boolean, completed),
+              space_id = COALESCE($2::text, space_id)
+        WHERE id = $3 AND user_id = $4
+        RETURNING id, title, completed, created_at, space_id`,
+      [hasCompleted ? body.completed : null, spaceId, id, user.id]
     );
     if (!rows[0]) return jsonError("Task not found.", 404);
 

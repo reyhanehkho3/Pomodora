@@ -3,10 +3,39 @@ export type FocusSession = {
   completedAt: number;
   minutes: number;
   taskId: string | null;
+  spaceId: string | null;
 };
 
 const SESSIONS_KEY = "pomodoro.sessions.v1";
 export const SESSIONS_EVENT = "pomodoro:sessions";
+
+type StoredSession = {
+  id: string;
+  completedAt: number;
+  minutes: number;
+  taskId?: unknown;
+  spaceId?: unknown;
+};
+
+function isStoredSession(value: unknown): value is StoredSession {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    typeof (value as StoredSession).id === "string" &&
+    typeof (value as StoredSession).completedAt === "number" &&
+    typeof (value as StoredSession).minutes === "number"
+  );
+}
+
+function toSession(value: StoredSession): FocusSession {
+  return {
+    id: value.id,
+    completedAt: value.completedAt,
+    minutes: value.minutes,
+    taskId: typeof value.taskId === "string" ? value.taskId : null,
+    spaceId: typeof value.spaceId === "string" ? value.spaceId : null,
+  };
+}
 
 export function loadSessions(): FocusSession[] {
   if (typeof window === "undefined") return [];
@@ -15,21 +44,7 @@ export function loadSessions(): FocusSession[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (s): s is Omit<FocusSession, "taskId"> & { taskId?: unknown } =>
-          !!s &&
-          typeof s === "object" &&
-          typeof (s as FocusSession).id === "string" &&
-          typeof (s as FocusSession).completedAt === "number" &&
-          typeof (s as FocusSession).minutes === "number"
-      )
-      .map((s) => ({
-        id: s.id,
-        completedAt: s.completedAt,
-        minutes: s.minutes,
-        taskId: typeof s.taskId === "string" ? s.taskId : null,
-      }));
+    return parsed.filter(isStoredSession).map(toSession);
   } catch {
     return [];
   }
@@ -44,13 +59,17 @@ function saveSessions(sessions: FocusSession[]) {
   }
 }
 
-export function addFocusSession(minutes: number, taskId: string | null = null) {
+export function addFocusSession(
+  minutes: number,
+  taskId: string | null = null,
+  spaceId: string | null = null
+) {
   const sessions = loadSessions();
   const id =
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  sessions.push({ id, completedAt: Date.now(), minutes, taskId });
+  sessions.push({ id, completedAt: Date.now(), minutes, taskId, spaceId });
   saveSessions(sessions);
 }
 
@@ -63,32 +82,19 @@ export async function fetchRemoteSessions(): Promise<FocusSession[]> {
   if (!res.ok) throw new Error("Failed to load sessions");
   const data = (await res.json()) as { sessions?: unknown };
   if (!Array.isArray(data.sessions)) return [];
-  return data.sessions
-    .filter(
-      (s): s is Omit<FocusSession, "taskId"> & { taskId?: unknown } =>
-        !!s &&
-        typeof s === "object" &&
-        typeof (s as FocusSession).id === "string" &&
-        typeof (s as FocusSession).completedAt === "number" &&
-        typeof (s as FocusSession).minutes === "number"
-    )
-    .map((s) => ({
-      id: s.id,
-      completedAt: s.completedAt,
-      minutes: s.minutes,
-      taskId: typeof s.taskId === "string" ? s.taskId : null,
-    }));
+  return data.sessions.filter(isStoredSession).map(toSession);
 }
 
 export async function addRemoteSession(
   minutes: number,
-  taskId: string | null = null
+  taskId: string | null = null,
+  spaceId: string | null = null
 ): Promise<void> {
   const res = await fetch("/api/sessions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
-    body: JSON.stringify({ minutes, taskId }),
+    body: JSON.stringify({ minutes, taskId, spaceId }),
   });
   if (!res.ok) throw new Error("Failed to save session");
   window.dispatchEvent(new Event(SESSIONS_EVENT));

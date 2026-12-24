@@ -12,11 +12,19 @@ import { dayKey, formatDuration, plural } from "@/lib/format";
 import {
   fetchRemoteTasks,
   loadTasks,
+  moveRemoteTask,
   setLocalTaskCompleted,
+  setLocalTaskSpace,
   TASKS_EVENT,
   updateRemoteTask,
   type Task,
 } from "@/lib/tasks";
+import {
+  fetchRemoteSpaces,
+  loadSpaces,
+  SPACES_EVENT,
+  type Space,
+} from "@/lib/spaces";
 import { useAuth } from "./AuthContext";
 
 type DayBucket = {
@@ -214,6 +222,7 @@ export default function ProgressView() {
   const { ready, user } = useAuth();
   const [sessions, setSessions] = useState<FocusSession[] | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [spaces, setSpaces] = useState<Space[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [range, setRange] = useState<Range>("week");
@@ -227,15 +236,21 @@ export default function ProgressView() {
     let cancelled = false;
     setSessions(null);
     setTasks([]);
+    setSpaces([]);
     setLoadError(false);
 
     const update = () => {
       if (user) {
-        Promise.all([fetchRemoteSessions(), fetchRemoteTasks()])
-          .then(([sessionList, taskList]) => {
+        Promise.all([
+          fetchRemoteSessions(),
+          fetchRemoteTasks(),
+          fetchRemoteSpaces(),
+        ])
+          .then(([sessionList, taskList, spaceList]) => {
             if (!cancelled) {
               setSessions(sessionList);
               setTasks(taskList);
+              setSpaces(spaceList);
             }
           })
           .catch(() => {
@@ -243,22 +258,26 @@ export default function ProgressView() {
               setLoadError(true);
               setSessions([]);
               setTasks([]);
+              setSpaces([]);
             }
           });
       } else {
         setSessions(loadSessions());
         setTasks(loadTasks());
+        setSpaces(loadSpaces());
       }
     };
 
     update();
     window.addEventListener(SESSIONS_EVENT, update);
     window.addEventListener(TASKS_EVENT, update);
+    window.addEventListener(SPACES_EVENT, update);
     window.addEventListener("storage", update);
     return () => {
       cancelled = true;
       window.removeEventListener(SESSIONS_EVENT, update);
       window.removeEventListener(TASKS_EVENT, update);
+      window.removeEventListener(SPACES_EVENT, update);
       window.removeEventListener("storage", update);
     };
   }, [ready, user, reloadKey]);
@@ -417,6 +436,27 @@ export default function ProgressView() {
     return map;
   }, [sessions]);
 
+  const spaceById = useMemo(
+    () => new Map(spaces.map((space) => [space.id, space])),
+    [spaces]
+  );
+
+  function spaceForTask(task: Task): Space | null {
+    return task.spaceId ? spaceById.get(task.spaceId) ?? null : null;
+  }
+
+  function spaceForSession(session: FocusSession): Space | null {
+    if (session.spaceId) {
+      const space = spaceById.get(session.spaceId);
+      if (space) return space;
+    }
+    if (session.taskId) {
+      const task = taskById.get(session.taskId);
+      if (task?.spaceId) return spaceById.get(task.spaceId) ?? null;
+    }
+    return null;
+  }
+
   if (summary === null) {
     return <p className="loading">Loading…</p>;
   }
@@ -425,6 +465,33 @@ export default function ProgressView() {
 
   function shiftPeriod(direction: -1 | 1) {
     setPeriodOffset((offset) => Math.min(0, offset + direction));
+  }
+
+  async function handleMoveTask(task: Task, spaceId: string) {
+    if (busyTaskId || !spaceId || spaceId === task.spaceId) return;
+    setTaskError("");
+    setBusyTaskId(task.id);
+    setTasks((current) =>
+      current.map((item) =>
+        item.id === task.id ? { ...item, spaceId } : item
+      )
+    );
+    try {
+      if (user) {
+        await moveRemoteTask(task.id, spaceId);
+      } else {
+        setLocalTaskSpace(task.id, spaceId);
+      }
+    } catch {
+      setTasks((current) =>
+        current.map((item) =>
+          item.id === task.id ? { ...item, spaceId: task.spaceId } : item
+        )
+      );
+      setTaskError("Could not move that task. Please try again.");
+    } finally {
+      setBusyTaskId(null);
+    }
   }
 
   async function handleToggleTask(task: Task) {
@@ -658,6 +725,7 @@ export default function ProgressView() {
                 0
               );
               const expanded = expandedTaskId === task.id;
+              const space = spaceForTask(task);
               return (
                 <li
                   key={task.id}
@@ -675,6 +743,18 @@ export default function ProgressView() {
                       />
                       <span className="task-title">{task.title}</span>
                     </label>
+                    {space ? (
+                      <span
+                        className="space-badge"
+                        data-space-color={space.color}
+                        title={`Space: ${space.name}`}
+                      >
+                        <span className="space-dot" aria-hidden="true" />
+                        <span className="space-badge-name">{space.name}</span>
+                      </span>
+                    ) : (
+                      <span className="space-badge muted">No space</span>
+                    )}
                     <span className="progress-task-summary">
                       {plural(taskSessions.length, "pomodoro")} ·{" "}
                       {formatDuration(totalMinutes)}
@@ -695,16 +775,37 @@ export default function ProgressView() {
                     <div className="task-detail" id={`task-detail-${task.id}`}>
                       {taskSessions.length > 0 ? (
                         <ul className="task-session-list">
-                          {taskSessions.map((session) => (
-                            <li key={session.id}>
-                              <span className="task-session-when">
-                                {formatSessionTime(session.completedAt)}
-                              </span>
-                              <span className="task-session-min">
-                                {session.minutes} min
-                              </span>
-                            </li>
-                          ))}
+                          {taskSessions.map((session) => {
+                            const space = spaceForSession(session);
+                            return (
+                              <li key={session.id}>
+                                <span className="task-session-when">
+                                  {formatSessionTime(session.completedAt)}
+                                </span>
+                                {space ? (
+                                  <span
+                                    className="space-badge"
+                                    data-space-color={space.color}
+                                  >
+                                    <span
+                                      className="space-dot"
+                                      aria-hidden="true"
+                                    />
+                                    <span className="space-badge-name">
+                                      {space.name}
+                                    </span>
+                                  </span>
+                                ) : (
+                                  <span className="space-badge muted">
+                                    No space
+                                  </span>
+                                )}
+                                <span className="task-session-min">
+                                  {session.minutes} min
+                                </span>
+                              </li>
+                            );
+                          })}
                         </ul>
                       ) : (
                         <p className="task-detail-empty">
@@ -712,6 +813,29 @@ export default function ProgressView() {
                           and start focusing.
                         </p>
                       )}
+                      {spaces.length > 0 ? (
+                        <label className="task-move">
+                          <span>Move to space</span>
+                          <select
+                            value={task.spaceId ?? ""}
+                            onChange={(event) =>
+                              void handleMoveTask(task, event.target.value)
+                            }
+                            disabled={busyTaskId === task.id}
+                          >
+                            {!task.spaceId ? (
+                              <option value="" disabled>
+                                Unassigned
+                              </option>
+                            ) : null}
+                            {spaces.map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {option.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ) : null}
                     </div>
                   ) : null}
                 </li>
@@ -727,12 +851,28 @@ export default function ProgressView() {
           <ul className="recent">
             {summary.recent.map((s) => {
               const task = s.taskId ? taskById.get(s.taskId) : undefined;
+              const space = spaceForSession(s);
               return (
                 <li key={s.id}>
                   <div className="recent-main">
-                    <span className={task ? "recent-task" : "recent-task muted"}>
-                      {task ? task.title : "No task"}
-                    </span>
+                    <div className="recent-title-line">
+                      <span
+                        className={task ? "recent-task" : "recent-task muted"}
+                      >
+                        {task ? task.title : "No task"}
+                      </span>
+                      {space ? (
+                        <span
+                          className="space-badge"
+                          data-space-color={space.color}
+                        >
+                          <span className="space-dot" aria-hidden="true" />
+                          <span className="space-badge-name">{space.name}</span>
+                        </span>
+                      ) : (
+                        <span className="space-badge muted">No space</span>
+                      )}
+                    </div>
                     <span className="recent-when">
                       {formatSessionTime(s.completedAt)}
                     </span>

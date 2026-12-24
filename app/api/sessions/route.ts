@@ -19,7 +19,7 @@ export async function GET() {
     if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
 
     const { rows } = await pool.query(
-      `SELECT id, minutes, completed_at, task_id
+      `SELECT id, minutes, completed_at, task_id, space_id
          FROM focus_sessions
         WHERE user_id = $1
         ORDER BY completed_at DESC`,
@@ -32,6 +32,7 @@ export async function GET() {
         minutes: Number(row.minutes),
         completedAt: Number(row.completed_at),
         taskId: row.task_id ? String(row.task_id) : null,
+        spaceId: row.space_id ? String(row.space_id) : null,
       })),
     });
   } catch (error) {
@@ -65,26 +66,44 @@ export async function POST(request: Request) {
       typeof body.taskId === "string" && body.taskId.trim()
         ? body.taskId.trim()
         : null;
+    let taskSpaceId: string | null = null;
     if (taskId) {
       const task = await pool.query(
-        "SELECT 1 FROM tasks WHERE id = $1 AND user_id = $2",
+        "SELECT space_id FROM tasks WHERE id = $1 AND user_id = $2",
         [taskId, user.id]
       );
       if (task.rows.length === 0) {
         return jsonError("That task no longer exists.", 400);
+      }
+      taskSpaceId = task.rows[0].space_id
+        ? String(task.rows[0].space_id)
+        : null;
+    }
+
+    let spaceId =
+      typeof body.spaceId === "string" && body.spaceId.trim()
+        ? body.spaceId.trim()
+        : taskSpaceId;
+    if (spaceId) {
+      const space = await pool.query(
+        "SELECT 1 FROM spaces WHERE id = $1 AND user_id = $2",
+        [spaceId, user.id]
+      );
+      if (space.rows.length === 0) {
+        return jsonError("That space no longer exists.", 400);
       }
     }
 
     const id = randomUUID();
     const completedAt = Date.now();
     await pool.query(
-      `INSERT INTO focus_sessions (id, user_id, minutes, completed_at, task_id)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [id, user.id, minutes, completedAt, taskId]
+      `INSERT INTO focus_sessions (id, user_id, minutes, completed_at, task_id, space_id)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [id, user.id, minutes, completedAt, taskId, spaceId]
     );
 
     return Response.json(
-      { session: { id, minutes, completedAt, taskId } },
+      { session: { id, minutes, completedAt, taskId, spaceId } },
       { status: 201 }
     );
   } catch (error) {
