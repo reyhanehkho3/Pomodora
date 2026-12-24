@@ -459,61 +459,346 @@ a {
   box-shadow: 0 1px 3px rgba(42, 35, 32, 0.1);
 }
 
-.week {
+.chart-body {
+  animation: chart-in 0.22s ease;
+}
+
+@keyframes chart-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.chart-empty {
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: #fbf8f4;
+}
+
+.chart-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.chart-empty a,
+.chart-empty-note a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chart-empty a:hover,
+.chart-empty-note a:hover {
+  text-decoration: underline;
+}
+
+.chart-empty-note {
+  margin: 14px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Bar charts */
+.bar-chart {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 6px 2px 0;
+}
+
+.bar-y-axis {
+  height: 190px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.week-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(16, auto);
-  grid-auto-flow: column;
-  column-gap: 28px;
-  row-gap: 8px;
-}
-
-.week-row {
-  display: grid;
-  grid-template-columns: 4.4rem 1fr 5rem;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.92rem;
-}
-
-.week-day {
-  color: var(--muted);
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 0.72rem;
   font-weight: 600;
-}
-
-.week-row.today .week-day {
-  color: var(--ink);
-}
-
-.week-bar {
-  height: 10px;
-  background: #f4ede6;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.week-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 999px;
-  transition: width 0.3s;
-}
-
-.week-value {
-  text-align: right;
+  line-height: 1;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.bar-main {
+  min-width: 0;
+}
+
+.bar-plot {
+  position: relative;
+  height: 190px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar-gridlines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.bar-gridlines span {
+  display: block;
+  border-top: 1px dashed var(--line);
+}
+
+.bar-gridlines span:last-child {
+  border-top: 0;
+}
+
+.bar-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bar-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  outline: none;
+}
+
+.bar-col::before {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  transition: background 0.15s;
+  z-index: 0;
+}
+
+.bar-col.is-current::before {
+  background: var(--accent-soft);
+  opacity: 0.65;
+}
+
+.bar-col:hover,
+.bar-col:focus-visible {
+  z-index: 5;
+}
+
+.bar-col:focus-visible::before {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.bar-fill {
+  position: relative;
+  z-index: 1;
+  width: min(68%, 34px);
+  min-width: 10px;
+  background: var(--accent);
+  border-radius: 6px 6px 3px 3px;
+  transform-origin: bottom;
+  animation: bar-grow 0.35s ease;
+  transition: height 0.3s ease;
+}
+
+.bar-fill.has-value {
+  min-height: 4px;
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.bar-x-axis {
+  display: flex;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.bar-x-label {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-x-label.is-current {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Heatmap */
+.heatmap-wrap {
+  max-width: 430px;
+  margin: 0 auto;
+}
+
+.heatmap-caption {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
   color: var(--muted);
 }
 
-.week-row.today .week-value {
-  color: var(--ink);
+.heatmap-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.heatmap-weekdays span {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.heatmap-blank {
+  aspect-ratio: 1;
+}
+
+.heatmap-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: #f4ede6;
+  color: var(--muted);
+  cursor: default;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.heatmap-cell.level-1 {
+  background: #fbd9d0;
+  color: var(--ink);
+}
+
+.heatmap-cell.level-2 {
+  background: #f4b2a3;
+  color: var(--ink);
+}
+
+.heatmap-cell.level-3 {
+  background: #eb7c67;
+  color: #fff;
+}
+
+.heatmap-cell.level-4 {
+  background: var(--accent);
+  color: #fff;
+}
+
+.heatmap-cell.is-current {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.heatmap-cell:hover,
+.heatmap-cell:focus-visible {
+  transform: translateY(-1px);
+  z-index: 3;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.heatmap-cell:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Tooltips */
+.chart-tip {
+  --tip-x: -50%;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: max-content;
+  max-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--tip-x), 4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  box-shadow: 0 6px 18px rgba(42, 35, 32, 0.18);
+}
+
+.chart-tip strong {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.chart-tip span {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.chart-tip.align-left {
+  left: 0;
+  --tip-x: 0;
+}
+
+.chart-tip.align-right {
+  left: auto;
+  right: 0;
+  --tip-x: 0;
+}
+
+.bar-col:hover .chart-tip,
+.bar-col:focus-visible .chart-tip,
+.heatmap-cell:hover .chart-tip,
+.heatmap-cell:focus-visible .chart-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(var(--tip-x), 0);
 }
 
 .recent {
@@ -762,15 +1047,61 @@ a {
     padding: 18px 16px;
   }
 
-  .week-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    grid-auto-flow: row;
-    row-gap: 8px;
+  .bar-chart {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 6px;
   }
 
-  .week-row {
-    grid-template-columns: 4.4rem 1fr 4.4rem;
-    gap: 10px;
+  .bar-y-axis,
+  .bar-plot {
+    height: 165px;
+  }
+
+  .bar-columns,
+  .bar-x-axis {
+    gap: 2px;
+  }
+
+  .bar-x-label {
+    font-size: 0.58rem;
+  }
+
+  .heatmap-wrap {
+    max-width: none;
+  }
+
+  .heatmap-weekdays,
+  .heatmap-grid {
+    gap: 4px;
+  }
+
+  .heatmap-weekdays span {
+    font-size: 0.62rem;
+  }
+
+  .heatmap-cell {
+    border-radius: 8px;
+    font-size: 0.72rem;
+  }
+
+  .heatmap-caption {
+    font-size: 0.8rem;
+  }
+
+  .chart-empty {
+    min-height: 165px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-body,
+  .bar-fill {
+    animation: none;
+  }
+
+  .bar-fill,
+  .heatmap-cell,
+  .chart-tip {
+    transition: none;
   }
 }
