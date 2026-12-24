@@ -126,3 +126,52 @@ export async function POST(request: Request) {
     return jsonError("Could not add your space.", 500);
   }
 }
+
+export async function PATCH(request: Request) {
+  if (!isDbConfigured()) {
+    return jsonError("Accounts aren't set up on this server yet.", 503);
+  }
+
+  try {
+    await ensureSchema();
+    const user = await getCurrentUser();
+    if (!user) return jsonError("You need to sign in first.", 401);
+
+    const pool = getPool();
+    if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
+
+    const body = await readJson(request);
+    if (!body) return jsonError("Invalid request.", 400);
+
+    const id = typeof body.id === "string" ? body.id : "";
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (!id) return jsonError("Space not found.", 404);
+    if (!name) return jsonError("Enter a space name.", 400);
+    if (name.length > 30) {
+      return jsonError("Space names can be up to 30 characters.", 400);
+    }
+
+    const duplicate = await pool.query(
+      `SELECT 1 FROM spaces
+        WHERE user_id = $1 AND LOWER(name) = LOWER($2) AND id <> $3`,
+      [user.id, name, id]
+    );
+    if (duplicate.rows.length > 0) {
+      return jsonError("You already have a space with that name.", 400);
+    }
+
+    const { rows } = await pool.query(
+      `UPDATE spaces
+          SET name = $1
+        WHERE id = $2 AND user_id = $3
+        RETURNING id, name, color, created_at`,
+      [name, id, user.id]
+    );
+    if (rows.length === 0) return jsonError("Space not found.", 404);
+
+    return Response.json({ space: mapSpace(rows[0]) });
+  } catch (error) {
+    console.error("Failed to rename space:", error);
+    return jsonError("Could not rename your space.", 500);
+  }
+}

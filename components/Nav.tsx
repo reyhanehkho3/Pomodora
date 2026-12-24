@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthContext";
-import ProfilePanel from "./ProfilePanel";
+import SettingsPanel from "./SettingsPanel";
 
 const LINKS = [
   { href: "/", label: "Timer" },
@@ -17,9 +17,10 @@ type Theme = "light" | "dark";
 export default function Nav() {
   const pathname = usePathname();
   const { ready, configured, user, logout } = useAuth();
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>("dark");
-  const closeProfile = useCallback(() => setProfileOpen(false), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const showSettings = ready && (Boolean(user) || !configured);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -44,7 +45,7 @@ export default function Nav() {
   }, []);
 
   useEffect(() => {
-    setProfileOpen(false);
+    setSettingsOpen(false);
   }, [pathname]);
 
   return (
@@ -113,16 +114,43 @@ export default function Nav() {
                 </svg>
               )}
             </button>
+            {showSettings ? (
+              <button
+                type="button"
+                className="settings-btn"
+                onClick={() => setSettingsOpen((open) => !open)}
+                aria-label={settingsOpen ? "Close settings" : "Open settings"}
+                aria-haspopup="dialog"
+                aria-expanded={settingsOpen}
+                aria-controls="settings-panel"
+                title="Settings"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+                  <circle cx="15" cy="6" r="2" />
+                  <circle cx="9" cy="12" r="2" />
+                  <circle cx="17" cy="18" r="2" />
+                </svg>
+              </button>
+            ) : null}
             {ready && configured ? (
               user ? (
                 <div className="account">
                   <button
                     type="button"
                     className="account-trigger"
-                    onClick={() => setProfileOpen((open) => !open)}
+                    onClick={() => setSettingsOpen((open) => !open)}
                     aria-haspopup="dialog"
-                    aria-expanded={profileOpen}
-                    aria-controls="profile-panel"
+                    aria-expanded={settingsOpen}
+                    aria-controls="settings-panel"
                     title={
                       user.email
                         ? `${user.username} · ${user.email}`
@@ -156,7 +184,9 @@ export default function Nav() {
           </div>
         </div>
       </header>
-      {user && profileOpen ? <ProfilePanel onClose={closeProfile} /> : null}
+      {settingsOpen && (user || !configured) ? (
+        <SettingsPanel onClose={closeSettings} />
+      ) : null}
     </>
   );
 }

@@ -98,6 +98,10 @@ export function loadSpaces(): Space[] {
 
 export function addLocalSpace(name: string): Space {
   const trimmed = name.trim();
+  if (!trimmed) throw new Error("Enter a space name.");
+  if (trimmed.length > 30) {
+    throw new Error("Space names can be up to 30 characters.");
+  }
   const spaces = loadSpaces();
   if (
     spaces.some(
@@ -114,6 +118,29 @@ export function addLocalSpace(name: string): Space {
   };
   saveSpaces([...spaces, space]);
   return space;
+}
+
+export function renameLocalSpace(id: string, name: string): Space {
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("Enter a space name.");
+  if (trimmed.length > 30) {
+    throw new Error("Space names can be up to 30 characters.");
+  }
+  const spaces = loadSpaces();
+  const target = spaces.find((space) => space.id === id);
+  if (!target) throw new Error("Space not found.");
+  if (
+    spaces.some(
+      (space) =>
+        space.id !== id &&
+        space.name.toLowerCase() === trimmed.toLowerCase()
+    )
+  ) {
+    throw new Error("You already have a space with that name.");
+  }
+  const updated: Space = { ...target, name: trimmed };
+  saveSpaces(spaces.map((space) => (space.id === id ? updated : space)));
+  return updated;
 }
 
 export async function fetchRemoteSpaces(): Promise<Space[]> {
@@ -141,6 +168,24 @@ export async function addRemoteSpace(name: string): Promise<Space> {
   };
   if (!res.ok || !isStoredSpace(data.space)) {
     throw new Error(data.error ?? "Failed to add space");
+  }
+  window.dispatchEvent(new Event(SPACES_EVENT));
+  return toSpace(data.space);
+}
+
+export async function renameRemoteSpace(id: string, name: string): Promise<Space> {
+  const res = await fetch("/api/spaces", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ id, name }),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    space?: unknown;
+    error?: string;
+  };
+  if (!res.ok || !isStoredSpace(data.space)) {
+    throw new Error(data.error ?? "Failed to rename space");
   }
   window.dispatchEvent(new Event(SPACES_EVENT));
   return toSpace(data.space);
