@@ -403,8 +403,9 @@ export default function Timer() {
   const openTaskCount = tasks.filter((task) => !task.completed).length;
 
   return (
-    <>
-      <div className="timer" data-mode={state.mode}>
+    <div className="focus-layout">
+      <div className="focus-main">
+        <div className="timer" data-mode={state.mode}>
         <div className="mode-tabs" role="tablist" aria-label="Timer mode">
           {MODES.map((mode) => (
             <button
@@ -486,9 +487,10 @@ export default function Timer() {
         <p className="hint" aria-live="polite">
           {message || hint}
         </p>
+        </div>
       </div>
 
-      <section className="card task-card" aria-labelledby="tasks-title">
+      <aside className="card task-sidebar" aria-labelledby="tasks-title">
         <div className="task-head">
           <h2 id="tasks-title">Tasks</h2>
           {tasks.length > 0 ? (
@@ -501,7 +503,7 @@ export default function Timer() {
             value={taskTitle}
             onChange={(event) => setTaskTitle(event.target.value)}
             aria-label="New task"
-            placeholder="Add a task for your next focus"
+            placeholder="Add a task…"
             maxLength={120}
             required
           />
@@ -552,7 +554,7 @@ export default function Timer() {
             ))}
           </ul>
         )}
-      </section>
-    </>
+      </aside>
+    </div>
   );
 }
