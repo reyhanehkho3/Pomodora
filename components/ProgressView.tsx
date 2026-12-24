@@ -9,6 +9,14 @@ import {
   type FocusSession,
 } from "@/lib/sessions";
 import { dayKey, formatDuration, plural } from "@/lib/format";
+import {
+  fetchRemoteTasks,
+  loadTasks,
+  setLocalTaskCompleted,
+  TASKS_EVENT,
+  updateRemoteTask,
+  type Task,
+} from "@/lib/tasks";
 import { useAuth } from "./AuthContext";
 
 type DayBucket = {
@@ -188,39 +196,51 @@ function BarChart({
 export default function ProgressView() {
   const { ready, user } = useAuth();
   const [sessions, setSessions] = useState<FocusSession[] | null>(null);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [range, setRange] = useState<Range>("week");
+  const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
+  const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
+  const [taskError, setTaskError] = useState("");
 
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
     setSessions(null);
+    setTasks([]);
     setLoadError(false);
 
     const update = () => {
       if (user) {
-        fetchRemoteSessions()
-          .then((list) => {
-            if (!cancelled) setSessions(list);
+        Promise.all([fetchRemoteSessions(), fetchRemoteTasks()])
+          .then(([sessionList, taskList]) => {
+            if (!cancelled) {
+              setSessions(sessionList);
+              setTasks(taskList);
+            }
           })
           .catch(() => {
             if (!cancelled) {
               setLoadError(true);
               setSessions([]);
+              setTasks([]);
             }
           });
       } else {
         setSessions(loadSessions());
+        setTasks(loadTasks());
       }
     };
 
     update();
     window.addEventListener(SESSIONS_EVENT, update);
+    window.addEventListener(TASKS_EVENT, update);
     window.addEventListener("storage", update);
     return () => {
       cancelled = true;
       window.removeEventListener(SESSIONS_EVENT, update);
+      window.removeEventListener(TASKS_EVENT, update);
       window.removeEventListener("storage", update);
     };
   }, [ready, user, reloadKey]);
@@ -344,11 +364,58 @@ export default function ProgressView() {
     };
   }, [sessions]);
 
+  const taskById = useMemo(
+    () => new Map(tasks.map((task) => [task.id, task])),
+    [tasks]
+  );
+
+  const sessionsByTask = useMemo(() => {
+    const map = new Map<string, FocusSession[]>();
+    for (const session of sessions ?? []) {
+      if (!session.taskId) continue;
+      const list = map.get(session.taskId) ?? [];
+      list.push(session);
+      map.set(session.taskId, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => b.completedAt - a.completedAt);
+    }
+    return map;
+  }, [sessions]);
+
   if (summary === null) {
     return <p className="loading">Loading…</p>;
   }
 
   const chart = summary.charts[range];
+
+  async function handleToggleTask(task: Task) {
+    if (busyTaskId) return;
+    const nextCompleted = !task.completed;
+    setTaskError("");
+    setBusyTaskId(task.id);
+    setTasks((current) =>
+      current.map((item) =>
+        item.id === task.id ? { ...item, completed: nextCompleted } : item
+      )
+    );
+    try {
+      if (user) {
+        await updateRemoteTask(task.id, nextCompleted);
+      } else {
+        setLocalTaskCompleted(task.id, nextCompleted);
+      }
+    } catch {
+      setTasks((current) =>
+        current.map((item) =>
+          item.id === task.id ? { ...item, completed: task.completed } : item
+        )
+      );
+      setTaskError("Could not update that task. Please try again.");
+    } finally {
+      setBusyTaskId(null);
+    }
+  }
 
   const syncNote = user ? (
     <p className="sync-note">
@@ -460,15 +527,115 @@ export default function ProgressView() {
       </div>
 
       <div className="card">
+        <div className="task-head">
+          <h2>Tasks</h2>
+          {tasks.length > 0 ? (
+            <span className="task-count">
+              {plural(tasks.filter((task) => !task.completed).length, "open task")}
+            </span>
+          ) : null}
+        </div>
+        {taskError ? (
+          <p className="profile-msg error task-error" role="alert">
+            {taskError}
+          </p>
+        ) : null}
+        {tasks.length === 0 ? (
+          <p className="recent-empty">
+            No tasks yet. <Link href="/">Add a task</Link> on the timer page.
+          </p>
+        ) : (
+          <ul className="progress-task-list">
+            {tasks.map((task) => {
+              const taskSessions = sessionsByTask.get(task.id) ?? [];
+              const totalMinutes = taskSessions.reduce(
+                (sum, session) => sum + session.minutes,
+                0
+              );
+              const expanded = expandedTaskId === task.id;
+              return (
+                <li
+                  key={task.id}
+                  className={
+                    task.completed ? "progress-task done" : "progress-task"
+                  }
+                >
+                  <div className="progress-task-row">
+                    <label className="task-check">
+                      <input
+                        type="checkbox"
+                        checked={task.completed}
+                        onChange={() => void handleToggleTask(task)}
+                        disabled={busyTaskId === task.id}
+                      />
+                      <span className="task-title">{task.title}</span>
+                    </label>
+                    <span className="progress-task-summary">
+                      {plural(taskSessions.length, "pomodoro")} ·{" "}
+                      {formatDuration(totalMinutes)}
+                    </span>
+                    <button
+                      type="button"
+                      className="task-details-btn"
+                      onClick={() =>
+                        setExpandedTaskId(expanded ? null : task.id)
+                      }
+                      aria-expanded={expanded}
+                      aria-controls={`task-detail-${task.id}`}
+                    >
+                      {expanded ? "Hide" : "Details"}
+                    </button>
+                  </div>
+                  {expanded ? (
+                    <div className="task-detail" id={`task-detail-${task.id}`}>
+                      {taskSessions.length > 0 ? (
+                        <ul className="task-session-list">
+                          {taskSessions.map((session) => (
+                            <li key={session.id}>
+                              <span className="task-session-when">
+                                {formatSessionTime(session.completedAt)}
+                              </span>
+                              <span className="task-session-min">
+                                {session.minutes} min
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="task-detail-empty">
+                          No pomodoros for this task yet. Select it on the timer
+                          and start focusing.
+                        </p>
+                      )}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <div className="card">
         <h2>Recent sessions</h2>
         {summary.recent.length > 0 ? (
           <ul className="recent">
-            {summary.recent.map((s) => (
-              <li key={s.id}>
-                <span className="recent-when">{formatSessionTime(s.completedAt)}</span>
-                <span className="recent-min">{s.minutes} min</span>
-              </li>
-            ))}
+            {summary.recent.map((s) => {
+              const task = s.taskId ? taskById.get(s.taskId) : undefined;
+              return (
+                <li key={s.id}>
+                  <div className="recent-main">
+                    <span className={task ? "recent-task" : "recent-task muted"}>
+                      {task ? task.title : "No task"}
+                    </span>
+                    <span className="recent-when">
+                      {formatSessionTime(s.completedAt)}
+                    </span>
+                  </div>
+                  <span className="recent-min">{s.minutes} min</span>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="recent-empty">

@@ -2,6 +2,7 @@ export type FocusSession = {
   id: string;
   completedAt: number;
   minutes: number;
+  taskId: string | null;
 };
 
 const SESSIONS_KEY = "pomodoro.sessions.v1";
@@ -14,13 +15,21 @@ export function loadSessions(): FocusSession[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (s): s is FocusSession =>
-        !!s &&
-        typeof s.id === "string" &&
-        typeof s.completedAt === "number" &&
-        typeof s.minutes === "number"
-    );
+    return parsed
+      .filter(
+        (s): s is Omit<FocusSession, "taskId"> & { taskId?: unknown } =>
+          !!s &&
+          typeof s === "object" &&
+          typeof (s as FocusSession).id === "string" &&
+          typeof (s as FocusSession).completedAt === "number" &&
+          typeof (s as FocusSession).minutes === "number"
+      )
+      .map((s) => ({
+        id: s.id,
+        completedAt: s.completedAt,
+        minutes: s.minutes,
+        taskId: typeof s.taskId === "string" ? s.taskId : null,
+      }));
   } catch {
     return [];
   }
@@ -35,13 +44,13 @@ function saveSessions(sessions: FocusSession[]) {
   }
 }
 
-export function addFocusSession(minutes: number) {
+export function addFocusSession(minutes: number, taskId: string | null = null) {
   const sessions = loadSessions();
   const id =
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  sessions.push({ id, completedAt: Date.now(), minutes });
+  sessions.push({ id, completedAt: Date.now(), minutes, taskId });
   saveSessions(sessions);
 }
 
@@ -54,22 +63,32 @@ export async function fetchRemoteSessions(): Promise<FocusSession[]> {
   if (!res.ok) throw new Error("Failed to load sessions");
   const data = (await res.json()) as { sessions?: unknown };
   if (!Array.isArray(data.sessions)) return [];
-  return data.sessions.filter(
-    (s): s is FocusSession =>
-      !!s &&
-      typeof s === "object" &&
-      typeof (s as FocusSession).id === "string" &&
-      typeof (s as FocusSession).completedAt === "number" &&
-      typeof (s as FocusSession).minutes === "number"
-  );
+  return data.sessions
+    .filter(
+      (s): s is Omit<FocusSession, "taskId"> & { taskId?: unknown } =>
+        !!s &&
+        typeof s === "object" &&
+        typeof (s as FocusSession).id === "string" &&
+        typeof (s as FocusSession).completedAt === "number" &&
+        typeof (s as FocusSession).minutes === "number"
+    )
+    .map((s) => ({
+      id: s.id,
+      completedAt: s.completedAt,
+      minutes: s.minutes,
+      taskId: typeof s.taskId === "string" ? s.taskId : null,
+    }));
 }
 
-export async function addRemoteSession(minutes: number): Promise<void> {
+export async function addRemoteSession(
+  minutes: number,
+  taskId: string | null = null
+): Promise<void> {
   const res = await fetch("/api/sessions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
-    body: JSON.stringify({ minutes }),
+    body: JSON.stringify({ minutes, taskId }),
   });
   if (!res.ok) throw new Error("Failed to save session");
   window.dispatchEvent(new Event(SESSIONS_EVENT));

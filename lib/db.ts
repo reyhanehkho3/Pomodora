@@ -94,16 +94,38 @@ export async function ensureSchema(): Promise<boolean> {
         ON auth_sessions (session_id)
       `);
       await pool.query(`
+        CREATE TABLE IF NOT EXISTS tasks (
+          id TEXT PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          title TEXT NOT NULL,
+          completed BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at BIGINT NOT NULL
+        )
+      `);
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS tasks_user_created_idx
+        ON tasks (user_id, created_at DESC)
+      `);
+      await pool.query(`
         CREATE TABLE IF NOT EXISTS focus_sessions (
           id TEXT PRIMARY KEY,
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
           minutes INTEGER NOT NULL,
-          completed_at BIGINT NOT NULL
+          completed_at BIGINT NOT NULL,
+          task_id TEXT REFERENCES tasks(id) ON DELETE SET NULL
         )
+      `);
+      await pool.query(`
+        ALTER TABLE focus_sessions
+          ADD COLUMN IF NOT EXISTS task_id TEXT REFERENCES tasks(id) ON DELETE SET NULL
       `);
       await pool.query(`
         CREATE INDEX IF NOT EXISTS focus_sessions_user_completed_idx
         ON focus_sessions (user_id, completed_at DESC)
+      `);
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS focus_sessions_task_idx
+        ON focus_sessions (task_id)
       `);
       await pool.query(`
         CREATE INDEX IF NOT EXISTS auth_sessions_user_idx

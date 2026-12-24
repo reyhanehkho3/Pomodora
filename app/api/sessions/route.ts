@@ -19,7 +19,7 @@ export async function GET() {
     if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
 
     const { rows } = await pool.query(
-      `SELECT id, minutes, completed_at
+      `SELECT id, minutes, completed_at, task_id
          FROM focus_sessions
         WHERE user_id = $1
         ORDER BY completed_at DESC`,
@@ -31,6 +31,7 @@ export async function GET() {
         id: String(row.id),
         minutes: Number(row.minutes),
         completedAt: Number(row.completed_at),
+        taskId: row.task_id ? String(row.task_id) : null,
       })),
     });
   } catch (error) {
@@ -60,15 +61,30 @@ export async function POST(request: Request) {
       return jsonError("Minutes must be a whole number between 1 and 180.", 400);
     }
 
+    const taskId =
+      typeof body.taskId === "string" && body.taskId.trim()
+        ? body.taskId.trim()
+        : null;
+    if (taskId) {
+      const task = await pool.query(
+        "SELECT 1 FROM tasks WHERE id = $1 AND user_id = $2",
+        [taskId, user.id]
+      );
+      if (task.rows.length === 0) {
+        return jsonError("That task no longer exists.", 400);
+      }
+    }
+
     const id = randomUUID();
     const completedAt = Date.now();
     await pool.query(
-      "INSERT INTO focus_sessions (id, user_id, minutes, completed_at) VALUES ($1, $2, $3, $4)",
-      [id, user.id, minutes, completedAt]
+      `INSERT INTO focus_sessions (id, user_id, minutes, completed_at, task_id)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id, user.id, minutes, completedAt, taskId]
     );
 
     return Response.json(
-      { session: { id, minutes, completedAt } },
+      { session: { id, minutes, completedAt, taskId } },
       { status: 201 }
     );
   } catch (error) {
