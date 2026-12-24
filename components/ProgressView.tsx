@@ -105,6 +105,23 @@ function formatSessionTime(ms: number): string {
   return `${date} · ${time}`;
 }
 
+function formatWeekRange(start: Date): string {
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const sameYear = start.getFullYear() === end.getFullYear();
+  const startText = start.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" as const }),
+  });
+  const endText = end.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  return `${startText} – ${endText}`;
+}
+
 function ChartEmpty({ message }: { message: string }) {
   return (
     <div className="chart-empty">
@@ -200,6 +217,7 @@ export default function ProgressView() {
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [range, setRange] = useState<Range>("week");
+  const [periodOffset, setPeriodOffset] = useState(0);
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
   const [taskError, setTaskError] = useState("");
@@ -279,7 +297,7 @@ export default function ProgressView() {
 
     const weekStart = new Date(today);
     const mondayOffset = (weekStart.getDay() + 6) % 7;
-    weekStart.setDate(weekStart.getDate() - mondayOffset);
+    weekStart.setDate(weekStart.getDate() - mondayOffset + periodOffset * 7);
     const week: DayBucket[] = [];
     for (let i = 0; i < 7; i += 1) {
       const d = new Date(weekStart);
@@ -293,6 +311,7 @@ export default function ProgressView() {
           weekday: "long",
           month: "short",
           day: "numeric",
+          year: "numeric",
         }),
         sessions: bucket?.sessions ?? 0,
         minutes: bucket?.minutes ?? 0,
@@ -300,8 +319,13 @@ export default function ProgressView() {
       });
     }
 
-    const year = today.getFullYear();
-    const monthIndex = today.getMonth();
+    const monthAnchor = new Date(
+      today.getFullYear(),
+      today.getMonth() + periodOffset,
+      1
+    );
+    const year = monthAnchor.getFullYear();
+    const monthIndex = monthAnchor.getMonth();
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
     const month: DayBucket[] = [];
     for (let day = 1; day <= daysInMonth; day += 1) {
@@ -315,6 +339,7 @@ export default function ProgressView() {
           weekday: "short",
           month: "long",
           day: "numeric",
+          year: "numeric",
         }),
         sessions: bucket?.sessions ?? 0,
         minutes: bucket?.minutes ?? 0,
@@ -322,10 +347,11 @@ export default function ProgressView() {
       });
     }
 
+    const anchorYear = today.getFullYear() + periodOffset;
     const yearBuckets: DayBucket[] = [];
     for (let m = 0; m < 12; m += 1) {
-      const d = new Date(year, m, 1);
-      const key = monthKey(year, m);
+      const d = new Date(anchorYear, m, 1);
+      const key = monthKey(anchorYear, m);
       const bucket = byMonth.get(key);
       yearBuckets.push({
         key,
@@ -336,7 +362,7 @@ export default function ProgressView() {
         }),
         sessions: bucket?.sessions ?? 0,
         minutes: bucket?.minutes ?? 0,
-        isCurrent: m === monthIndex,
+        isCurrent: anchorYear === today.getFullYear() && m === today.getMonth(),
       });
     }
 
@@ -360,9 +386,17 @@ export default function ProgressView() {
         month: makeChart(month),
         year: makeChart(yearBuckets),
       },
+      periodLabels: {
+        week: formatWeekRange(weekStart),
+        month: monthAnchor.toLocaleDateString(undefined, {
+          month: "long",
+          year: "numeric",
+        }),
+        year: String(anchorYear),
+      },
       recent,
     };
-  }, [sessions]);
+  }, [sessions, periodOffset]);
 
   const taskById = useMemo(
     () => new Map(tasks.map((task) => [task.id, task])),
@@ -388,6 +422,10 @@ export default function ProgressView() {
   }
 
   const chart = summary.charts[range];
+
+  function shiftPeriod(direction: -1 | 1) {
+    setPeriodOffset((offset) => Math.min(0, offset + direction));
+  }
 
   async function handleToggleTask(task: Task) {
     if (busyTaskId) return;
@@ -481,7 +519,10 @@ export default function ProgressView() {
                 role="tab"
                 aria-selected={range === r.id}
                 className="range-tab"
-                onClick={() => setRange(r.id)}
+                onClick={() => {
+                  setRange(r.id);
+                  setPeriodOffset(0);
+                }}
               >
                 {r.label}
               </button>
@@ -489,7 +530,65 @@ export default function ProgressView() {
           </div>
         </div>
 
-        <div className="chart-body" key={range}>
+        <div className="period-nav">
+          <button
+            type="button"
+            className="period-btn"
+            onClick={() => shiftPeriod(-1)}
+            aria-label={`Previous ${range}`}
+            title={`Previous ${range}`}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <span className="period-label" aria-live="polite">
+            {summary.periodLabels[range]}
+          </span>
+          <button
+            type="button"
+            className="period-btn"
+            onClick={() => shiftPeriod(1)}
+            disabled={periodOffset === 0}
+            aria-label={`Next ${range}`}
+            title={`Next ${range}`}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          {periodOffset !== 0 ? (
+            <button
+              type="button"
+              className="period-current"
+              onClick={() => setPeriodOffset(0)}
+            >
+              This {range}
+            </button>
+          ) : null}
+        </div>
+
+        <div className="chart-body" key={`${range}-${periodOffset}`}>
           {range === "week" ? (
             chart.max > 0 ? (
               <BarChart
@@ -497,7 +596,9 @@ export default function ProgressView() {
                 max={summary.charts.week.max}
               />
             ) : (
-              <ChartEmpty message="No focus time yet this week." />
+              <ChartEmpty
+                message={`No focus time recorded for ${summary.periodLabels.week}.`}
+              />
             )
           ) : null}
 
@@ -509,7 +610,9 @@ export default function ProgressView() {
                 dense
               />
             ) : (
-              <ChartEmpty message="No focus time yet this month." />
+              <ChartEmpty
+                message={`No focus time recorded for ${summary.periodLabels.month}.`}
+              />
             )
           ) : null}
 
@@ -520,7 +623,9 @@ export default function ProgressView() {
                 max={summary.charts.year.max}
               />
             ) : (
-              <ChartEmpty message="No focus time yet this year." />
+              <ChartEmpty
+                message={`No focus time recorded for ${summary.periodLabels.year}.`}
+              />
             )
           ) : null}
         </div>
