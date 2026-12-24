@@ -1,41 +1,4 @@
 :root {
-  color-scheme: light;
-  --bg: #faf6f1;
-  --card: #ffffff;
-  --ink: #2a2320;
-  --muted: #7c716a;
-  --line: #ece3da;
-  --accent: #e2553f;
-  --accent-soft: #fce9e4;
-  --short: #2b9a8b;
-  --short-soft: #e2f4f1;
-  --long: #4768d8;
-  --long-soft: #e7ecfc;
-  --on-accent: #ffffff;
-  --header-bg: rgba(250, 246, 241, 0.85);
-  --surface-1: #faf7f3;
-  --surface-2: #f4ede6;
-  --surface-3: #f1e9e1;
-  --surface-4: #ece3da;
-  --surface-dashed: #fbf8f4;
-  --border-hover: #e2d6cb;
-  --placeholder: #b3a69c;
-  --error: #a63726;
-  --success: #1e6b5b;
-  --success-soft: #e6f5f0;
-  --overlay: rgba(42, 35, 32, 0.3);
-  --tooltip-bg: #2a2320;
-  --tooltip-ink: #ffffff;
-  --tooltip-muted: rgba(255, 255, 255, 0.78);
-  --tooltip-shadow: 0 6px 18px rgba(42, 35, 32, 0.18);
-  --shadow-sm: 0 1px 3px rgba(42, 35, 32, 0.1);
-  --shadow-md: 0 1px 4px rgba(42, 35, 32, 0.1);
-  --shadow-lg: 0 24px 60px rgba(42, 35, 32, 0.2);
-  --radius: 18px;
-  --shadow: 0 1px 2px rgba(42, 35, 32, 0.04), 0 10px 30px rgba(42, 35, 32, 0.06);
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #171210;
   --card: #211a17;
@@ -68,7 +31,44 @@
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --radius: 18px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf6f1;
+  --card: #ffffff;
+  --ink: #2a2320;
+  --muted: #7c716a;
+  --line: #ece3da;
+  --accent: #e2553f;
+  --accent-soft: #fce9e4;
+  --short: #2b9a8b;
+  --short-soft: #e2f4f1;
+  --long: #4768d8;
+  --long-soft: #e7ecfc;
+  --on-accent: #ffffff;
+  --header-bg: rgba(250, 246, 241, 0.85);
+  --surface-1: #faf7f3;
+  --surface-2: #f4ede6;
+  --surface-3: #f1e9e1;
+  --surface-4: #ece3da;
+  --surface-dashed: #fbf8f4;
+  --border-hover: #e2d6cb;
+  --placeholder: #b3a69c;
+  --error: #a63726;
+  --success: #1e6b5b;
+  --success-soft: #e6f5f0;
+  --overlay: rgba(42, 35, 32, 0.3);
+  --tooltip-bg: #2a2320;
+  --tooltip-ink: #ffffff;
+  --tooltip-muted: rgba(255, 255, 255, 0.78);
+  --tooltip-shadow: 0 6px 18px rgba(42, 35, 32, 0.18);
+  --shadow-sm: 0 1px 3px rgba(42, 35, 32, 0.1);
+  --shadow-md: 0 1px 4px rgba(42, 35, 32, 0.1);
+  --shadow-lg: 0 24px 60px rgba(42, 35, 32, 0.2);
+  --shadow: 0 1px 2px rgba(42, 35, 32, 0.04), 0 10px 30px rgba(42, 35, 32, 0.06);
 }
 
 * {

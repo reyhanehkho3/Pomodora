@@ -18,7 +18,7 @@ export default function Nav() {
   const pathname = usePathname();
   const { ready, configured, user, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   const closeProfile = useCallback(() => setProfileOpen(false), []);
 
   useEffect(() => {
@@ -27,26 +27,9 @@ export default function Nav() {
     try {
       stored = window.localStorage.getItem(THEME_KEY);
     } catch {}
-    const current: Theme =
-      stored === "dark" || stored === "light"
-        ? stored
-        : root.dataset.theme === "dark"
-          ? "dark"
-          : "light";
+    const current: Theme = stored === "light" ? "light" : "dark";
     root.dataset.theme = current;
     setTheme(current);
-
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (event: MediaQueryListEvent) => {
-      try {
-        if (window.localStorage.getItem(THEME_KEY)) return;
-      } catch {}
-      const next: Theme = event.matches ? "dark" : "light";
-      root.dataset.theme = next;
-      setTheme(next);
-    };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
   }, []);
 
   const toggleTheme = useCallback(() => {
