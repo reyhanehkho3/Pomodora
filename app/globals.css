@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #faf6f1;
   --card: #ffffff;
   --ink: #2a2320;
@@ -10,8 +11,64 @@
   --short-soft: #e2f4f1;
   --long: #4768d8;
   --long-soft: #e7ecfc;
+  --on-accent: #ffffff;
+  --header-bg: rgba(250, 246, 241, 0.85);
+  --surface-1: #faf7f3;
+  --surface-2: #f4ede6;
+  --surface-3: #f1e9e1;
+  --surface-4: #ece3da;
+  --surface-dashed: #fbf8f4;
+  --border-hover: #e2d6cb;
+  --placeholder: #b3a69c;
+  --error: #a63726;
+  --success: #1e6b5b;
+  --success-soft: #e6f5f0;
+  --overlay: rgba(42, 35, 32, 0.3);
+  --tooltip-bg: #2a2320;
+  --tooltip-ink: #ffffff;
+  --tooltip-muted: rgba(255, 255, 255, 0.78);
+  --tooltip-shadow: 0 6px 18px rgba(42, 35, 32, 0.18);
+  --shadow-sm: 0 1px 3px rgba(42, 35, 32, 0.1);
+  --shadow-md: 0 1px 4px rgba(42, 35, 32, 0.1);
+  --shadow-lg: 0 24px 60px rgba(42, 35, 32, 0.2);
   --radius: 18px;
   --shadow: 0 1px 2px rgba(42, 35, 32, 0.04), 0 10px 30px rgba(42, 35, 32, 0.06);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171210;
+  --card: #211a17;
+  --ink: #f5eee9;
+  --muted: #b0a299;
+  --line: #3a2f2a;
+  --accent: #f27962;
+  --accent-soft: #3a211c;
+  --short: #55c8b8;
+  --short-soft: #18342f;
+  --long: #8fa5ff;
+  --long-soft: #222c4e;
+  --on-accent: #24120e;
+  --header-bg: rgba(23, 18, 16, 0.86);
+  --surface-1: #1a1513;
+  --surface-2: #2a211d;
+  --surface-3: #332823;
+  --surface-4: #3d302a;
+  --surface-dashed: #1c1614;
+  --border-hover: #594940;
+  --placeholder: #8f8178;
+  --error: #ffb3a6;
+  --success: #7ad6c3;
+  --success-soft: #1b3833;
+  --overlay: rgba(0, 0, 0, 0.58);
+  --tooltip-bg: #0d0a09;
+  --tooltip-ink: #ffffff;
+  --tooltip-muted: rgba(255, 255, 255, 0.72);
+  --tooltip-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -54,7 +111,7 @@ a {
 /* Header */
 .site-header {
   border-bottom: 1px solid var(--line);
-  background: rgba(250, 246, 241, 0.85);
+  background: var(--header-bg);
   backdrop-filter: blur(8px);
   position: sticky;
   top: 0;
@@ -91,7 +148,7 @@ a {
   display: flex;
   justify-self: center;
   gap: 4px;
-  background: #f1e9e1;
+  background: var(--surface-3);
   padding: 4px;
   border-radius: 999px;
 }
@@ -112,7 +169,7 @@ a {
 .nav-link.active {
   background: var(--card);
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(42, 35, 32, 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
 .header-account {
@@ -120,6 +177,37 @@ a {
   align-items: center;
   justify-self: end;
   gap: 12px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 17px;
+  height: 17px;
 }
 
 .account {
@@ -157,7 +245,7 @@ a {
 .account-trigger:hover,
 .account-trigger[aria-expanded="true"],
 .account-btn:hover {
-  background: #f1e9e1;
+  background: var(--surface-3);
   color: var(--ink);
 }
 
@@ -239,7 +327,7 @@ a {
 .mode-tabs {
   display: flex;
   width: 100%;
-  background: #f4ede6;
+  background: var(--surface-2);
   padding: 4px;
   border-radius: 999px;
   gap: 4px;
@@ -270,7 +358,7 @@ a {
 .mode-tab[aria-selected="true"] {
   background: var(--card);
   color: var(--mode-color);
-  box-shadow: 0 1px 4px rgba(42, 35, 32, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
 .clock {
@@ -350,7 +438,7 @@ a {
 .btn.primary {
   flex: 1;
   background: var(--mode-color);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 6px 16px color-mix(in srgb, var(--mode-color) 35%, transparent);
 }
 
@@ -359,12 +447,12 @@ a {
 }
 
 .btn.ghost {
-  background: #f4ede6;
+  background: var(--surface-2);
   color: var(--ink);
 }
 
 .btn.ghost:hover:not(:disabled) {
-  background: #ece3da;
+  background: var(--surface-4);
 }
 
 .btn:disabled {
@@ -456,7 +544,7 @@ a {
 .range-tabs {
   display: flex;
   gap: 4px;
-  background: #f4ede6;
+  background: var(--surface-2);
   padding: 3px;
   border-radius: 999px;
 }
@@ -480,7 +568,7 @@ a {
 .range-tab[aria-selected="true"] {
   background: var(--card);
   color: var(--accent);
-  box-shadow: 0 1px 3px rgba(42, 35, 32, 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
 .period-nav {
@@ -507,8 +595,8 @@ a {
 }
 
 .period-btn:hover:not(:disabled) {
-  background: #f1e9e1;
-  border-color: #e2d6cb;
+  background: var(--surface-3);
+  border-color: var(--border-hover);
 }
 
 .period-btn:disabled {
@@ -566,7 +654,7 @@ a {
   text-align: center;
   border: 1px dashed var(--line);
   border-radius: 14px;
-  background: #fbf8f4;
+  background: var(--surface-dashed);
 }
 
 .chart-empty p {
@@ -768,8 +856,8 @@ a {
   gap: 2px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-ink);
   font-size: 0.78rem;
   font-weight: 400;
   line-height: 1.4;
@@ -780,7 +868,7 @@ a {
   visibility: hidden;
   transform: translate(var(--tip-x), 4px);
   transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
-  box-shadow: 0 6px 18px rgba(42, 35, 32, 0.18);
+  box-shadow: var(--tooltip-shadow);
 }
 
 .chart-tip strong {
@@ -789,7 +877,7 @@ a {
 }
 
 .chart-tip span {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--tooltip-muted);
 }
 
 .chart-tip.align-left {
@@ -880,7 +968,7 @@ a {
 .empty .btn {
   display: inline-block;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .loading {
@@ -903,7 +991,7 @@ a {
 
 .auth-tabs {
   display: flex;
-  background: #f4ede6;
+  background: var(--surface-2);
   padding: 4px;
   border-radius: 999px;
   gap: 4px;
@@ -929,7 +1017,7 @@ a {
 .auth-tab[aria-selected="true"] {
   background: var(--card);
   color: var(--accent);
-  box-shadow: 0 1px 4px rgba(42, 35, 32, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
 .auth-form {
@@ -952,7 +1040,7 @@ a {
   font-size: 1rem;
   font-weight: 500;
   color: var(--ink);
-  background: #faf7f3;
+  background: var(--surface-1);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 11px 14px;
@@ -961,7 +1049,7 @@ a {
 }
 
 .field input::placeholder {
-  color: #b3a69c;
+  color: var(--placeholder);
 }
 
 .field input:focus {
@@ -999,7 +1087,7 @@ a {
 
 .password-toggle:hover {
   color: var(--ink);
-  background: #f1e9e1;
+  background: var(--surface-3);
 }
 
 .password-toggle:focus-visible {
@@ -1017,7 +1105,7 @@ a {
   padding: 10px 14px;
   border-radius: 12px;
   background: var(--accent-soft);
-  color: #a63726;
+  color: var(--error);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -1062,13 +1150,18 @@ a {
   border: 1px solid var(--line);
   border-radius: 12px;
   outline: none;
-  background: #faf7f3;
+  background: var(--surface-1);
   color: var(--ink);
   font: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.timer-task select option {
+  background: var(--card);
+  color: var(--ink);
 }
 
 .timer-task select:focus {
@@ -1137,7 +1230,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 12px;
   outline: none;
-  background: #faf7f3;
+  background: var(--surface-1);
   color: var(--ink);
   font: inherit;
   font-size: 0.94rem;
@@ -1145,7 +1238,7 @@ a {
 }
 
 .task-add input::placeholder {
-  color: #b3a69c;
+  color: var(--placeholder);
 }
 
 .task-add input:focus {
@@ -1160,7 +1253,7 @@ a {
   border-radius: 12px;
   padding: 0 16px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
@@ -1262,7 +1355,7 @@ a {
 }
 
 .task-use:hover:not(:disabled) {
-  background: #f1e9e1;
+  background: var(--surface-3);
   color: var(--ink);
 }
 
@@ -1329,7 +1422,7 @@ a {
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #faf7f3;
+  background: var(--surface-1);
 }
 
 .task-session-list {
@@ -1394,7 +1487,7 @@ a {
   justify-content: center;
   padding: 78px 16px 24px;
   overflow-y: auto;
-  background: rgba(42, 35, 32, 0.3);
+  background: var(--overlay);
   backdrop-filter: blur(3px);
 }
 
@@ -1405,7 +1498,7 @@ a {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
-  box-shadow: 0 24px 60px rgba(42, 35, 32, 0.2);
+  box-shadow: var(--shadow-lg);
 }
 
 .profile-head {
@@ -1445,7 +1538,7 @@ a {
   height: 32px;
   border: 0;
   border-radius: 50%;
-  background: #f4ede6;
+  background: var(--surface-2);
   color: var(--muted);
   font-size: 1.2rem;
   line-height: 1;
@@ -1454,7 +1547,7 @@ a {
 }
 
 .profile-close:hover {
-  background: #ece3da;
+  background: var(--surface-4);
   color: var(--ink);
 }
 
@@ -1514,7 +1607,7 @@ a {
   border-radius: 12px;
   padding: 11px 16px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;
@@ -1545,13 +1638,13 @@ a {
 }
 
 .profile-msg.ok {
-  background: #e6f5f0;
-  color: #1e6b5b;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .profile-msg.error {
   background: var(--accent-soft);
-  color: #a63726;
+  color: var(--error);
 }
 
 .session-list {
@@ -1571,7 +1664,7 @@ a {
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #faf7f3;
+  background: var(--surface-1);
 }
 
 .session-main {
@@ -1738,8 +1831,13 @@ a {
     padding: 12px 16px;
   }
 
+  .header-inner {
+    gap: 8px;
+  }
+
   .nav-link {
-    padding: 7px 11px;
+    padding: 7px 9px;
+    font-size: 0.88rem;
   }
 
   .brand {
@@ -1751,12 +1849,17 @@ a {
     gap: 6px;
   }
 
+  .theme-toggle {
+    width: 32px;
+    height: 32px;
+  }
+
   .account {
     gap: 2px;
   }
 
   .account-trigger {
-    max-width: 86px;
+    max-width: 72px;
     padding: 0 8px;
     font-size: 0.82rem;
   }
