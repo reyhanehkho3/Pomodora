@@ -208,10 +208,10 @@ export default function Timer() {
   // Show the time in the browser tab while the timer runs.
   useEffect(() => {
     document.title = state.running
-      ? `${formatClock(state.secondsLeft)} · ${LABELS[state.mode]} — Pomodoro`
-      : "Pomodoro";
+      ? `${formatClock(state.secondsLeft)} · ${LABELS[state.mode]} — Pomodora`
+      : "Pomodora";
     return () => {
-      document.title = "Pomodoro";
+      document.title = "Pomodora";
     };
   }, [state.running, state.secondsLeft, state.mode]);
 

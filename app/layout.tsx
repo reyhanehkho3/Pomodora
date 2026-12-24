@@ -4,8 +4,8 @@ import { AuthProvider } from "@/components/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Pomodoro",
-  description: "A simple Pomodoro timer with progress tracking.",
+  title: "Pomodora",
+  description: "A simple Pomodora timer with progress tracking.",
 };
 
 export default function RootLayout({

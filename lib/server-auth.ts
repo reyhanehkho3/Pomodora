@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { randomBytes } from "node:crypto";
+import { cookies, headers } from "next/headers";
+import { randomBytes, randomUUID } from "node:crypto";
 import { ensureSchema, getPool } from "./db";
 import { hashToken } from "./auth";
 
@@ -20,13 +20,17 @@ export async function createSession(userId: number): Promise<void> {
 
   const token = randomBytes(32).toString("hex");
   const expiresAt = Date.now() + SESSION_TTL_SECONDS * 1000;
+  const userAgent = (await headers()).get("user-agent");
+  const userAgentValue = userAgent ? userAgent.slice(0, 500) : null;
 
   await pool.query("DELETE FROM auth_sessions WHERE expires_at <= $1", [
     Date.now(),
   ]);
   await pool.query(
-    "INSERT INTO auth_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
-    [hashToken(token), userId, expiresAt]
+    `INSERT INTO auth_sessions
+       (token_hash, session_id, user_id, expires_at, user_agent)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [hashToken(token), randomUUID(), userId, expiresAt, userAgentValue]
   );
 
   const store = await cookies();
@@ -49,6 +53,13 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!token) return null;
 
   const tokenHash = hashToken(token);
+  await pool.query(
+    `UPDATE auth_sessions
+        SET last_seen_at = NOW()
+      WHERE token_hash = $1
+        AND last_seen_at < NOW() - INTERVAL '5 minutes'`,
+    [tokenHash]
+  );
   const { rows } = await pool.query(
     `SELECT u.id, u.public_id, u.username, u.email, s.expires_at
        FROM auth_sessions s
@@ -72,6 +83,12 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     username: String(row.username),
     email: row.email ? String(row.email) : null,
   };
+}
+
+export async function getCurrentTokenHash(): Promise<string | null> {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  return token ? hashToken(token) : null;
 }
 
 export async function destroySession(): Promise<void> {

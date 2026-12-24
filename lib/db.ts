@@ -58,9 +58,40 @@ export async function ensureSchema(): Promise<boolean> {
       await pool.query(`
         CREATE TABLE IF NOT EXISTS auth_sessions (
           token_hash TEXT PRIMARY KEY,
+          session_id TEXT,
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-          expires_at BIGINT NOT NULL
+          expires_at BIGINT NOT NULL,
+          user_agent TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `);
+      await pool.query(`
+        ALTER TABLE auth_sessions ADD COLUMN IF NOT EXISTS session_id TEXT
+      `);
+      await pool.query(`
+        ALTER TABLE auth_sessions ADD COLUMN IF NOT EXISTS user_agent TEXT
+      `);
+      await pool.query(`
+        ALTER TABLE auth_sessions
+          ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      `);
+      await pool.query(`
+        ALTER TABLE auth_sessions
+          ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      `);
+      await pool.query(`
+        UPDATE auth_sessions
+           SET session_id = gen_random_uuid()::text
+         WHERE session_id IS NULL
+      `);
+      await pool.query(`
+        ALTER TABLE auth_sessions
+          ALTER COLUMN session_id SET DEFAULT gen_random_uuid()::text
+      `);
+      await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS auth_sessions_session_id_idx
+        ON auth_sessions (session_id)
       `);
       await pool.query(`
         CREATE TABLE IF NOT EXISTS focus_sessions (
