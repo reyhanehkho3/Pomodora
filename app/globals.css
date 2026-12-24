@@ -236,8 +236,13 @@ a {
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
-.mode-tab:hover {
+.mode-tab:hover:not(:disabled) {
   color: var(--ink);
+}
+
+.mode-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .mode-tab[aria-selected="true"] {
@@ -411,15 +416,67 @@ a {
   letter-spacing: -0.01em;
 }
 
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.chart-head h2 {
+  margin: 0;
+}
+
+.range-tabs {
+  display: flex;
+  gap: 4px;
+  background: #f4ede6;
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.range-tab {
+  border: 0;
+  background: transparent;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.range-tab:hover {
+  color: var(--ink);
+}
+
+.range-tab[aria-selected="true"] {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(42, 35, 32, 0.1);
+}
+
 .week {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(16, auto);
+  grid-auto-flow: column;
+  column-gap: 28px;
+  row-gap: 8px;
+}
+
 .week-row {
   display: grid;
-  grid-template-columns: 3.6rem 1fr 5rem;
+  grid-template-columns: 4.4rem 1fr 5rem;
   align-items: center;
   gap: 12px;
   font-size: 0.92rem;
@@ -492,6 +549,21 @@ a {
 .recent-min {
   font-weight: 600;
   white-space: nowrap;
+}
+
+.recent-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.recent-empty a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.recent-empty a:hover {
+  text-decoration: underline;
 }
 
 .empty {
@@ -653,6 +725,10 @@ a {
     border-radius: 20px;
   }
 
+  .controls .btn {
+    padding: 12px 16px;
+  }
+
   .nav-link {
     padding: 7px 11px;
   }
@@ -684,5 +760,17 @@ a {
 
   .card {
     padding: 18px 16px;
+  }
+
+  .week-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    row-gap: 8px;
+  }
+
+  .week-row {
+    grid-template-columns: 4.4rem 1fr 4.4rem;
+    gap: 10px;
   }
 }

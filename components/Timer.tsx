@@ -67,6 +67,14 @@ function playBeep() {
   }
 }
 
+function recordFocus(minutes: number, loggedIn: boolean) {
+  if (loggedIn) {
+    void addRemoteSession(minutes).catch(() => addFocusSession(minutes));
+  } else {
+    addFocusSession(minutes);
+  }
+}
+
 export default function Timer() {
   const [state, setState] = useState<TimerState>(INITIAL);
   const [message, setMessage] = useState("");
@@ -159,13 +167,7 @@ export default function Timer() {
       playBeep();
 
       if (state.mode === "focus") {
-        if (loggedIn) {
-          void addRemoteSession(FOCUS_MINUTES).catch(() => {
-            addFocusSession(FOCUS_MINUTES);
-          });
-        } else {
-          addFocusSession(FOCUS_MINUTES);
-        }
+        recordFocus(FOCUS_MINUTES, loggedIn);
         const nextCycle = state.cycle + 1;
         if (nextCycle >= 4) {
           setState({
@@ -216,6 +218,7 @@ export default function Timer() {
   const duration = DURATIONS[state.mode];
   const progress = Math.min(1, Math.max(0, (duration - state.secondsLeft) / duration));
   const atStart = state.secondsLeft === duration && !state.running;
+  const canSwitchMode = atStart;
 
   function toggle() {
     setMessage("");
@@ -233,6 +236,29 @@ export default function Timer() {
 
   function reset() {
     setMessage("");
+    setState((s) => ({
+      ...s,
+      running: false,
+      endAt: null,
+      secondsLeft: DURATIONS[s.mode],
+    }));
+  }
+
+  function stopAndSave() {
+    const elapsedSeconds =
+      state.running && state.endAt !== null
+        ? Math.max(
+            0,
+            duration - Math.ceil((state.endAt - Date.now()) / 1000)
+          )
+        : duration - state.secondsLeft;
+    const minutes = Math.max(1, Math.round(elapsedSeconds / 60));
+    if (elapsedSeconds > 0) {
+      recordFocus(minutes, loggedIn);
+      setMessage(`Saved ${plural(minutes, "minute")} of focus.`);
+    } else {
+      setMessage("");
+    }
     setState((s) => ({
       ...s,
       running: false,
@@ -276,6 +302,12 @@ export default function Timer() {
             role="tab"
             aria-selected={state.mode === mode}
             className="mode-tab"
+            disabled={state.mode !== mode && !canSwitchMode}
+            title={
+              state.mode !== mode && !canSwitchMode
+                ? "Reset the timer before switching modes"
+                : undefined
+            }
             onClick={() => switchMode(mode)}
           >
             {LABELS[mode]}
@@ -307,8 +339,13 @@ export default function Timer() {
         <button type="button" className="btn primary" onClick={toggle}>
           {state.running ? "Pause" : atStart ? "Start" : "Resume"}
         </button>
-        <button type="button" className="btn ghost" onClick={reset} disabled={atStart}>
-          Reset
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={state.mode === "focus" ? stopAndSave : reset}
+          disabled={atStart}
+        >
+          {state.mode === "focus" ? "Stop & save" : "Reset"}
         </button>
       </div>
 

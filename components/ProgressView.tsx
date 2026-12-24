@@ -14,10 +14,28 @@ import { useAuth } from "./AuthContext";
 type DayBucket = {
   key: string;
   label: string;
+  fullLabel: string;
   sessions: number;
   minutes: number;
-  isToday: boolean;
+  isCurrent: boolean;
 };
+
+type Range = "week" | "month" | "year";
+
+type RangeChart = {
+  buckets: DayBucket[];
+  max: number;
+};
+
+const RANGES: { id: Range; label: string }[] = [
+  { id: "week", label: "This week" },
+  { id: "month", label: "This month" },
+  { id: "year", label: "This year" },
+];
+
+function monthKey(year: number, monthIndex: number): string {
+  return `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
+}
 
 function startOfDay(date: Date): Date {
   const d = new Date(date);
@@ -57,6 +75,7 @@ export default function ProgressView() {
   const [sessions, setSessions] = useState<FocusSession[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [range, setRange] = useState<Range>("week");
 
   useEffect(() => {
     if (!ready) return;
@@ -96,16 +115,25 @@ export default function ProgressView() {
 
     const todayKey = dayKey(Date.now());
     const byDay = new Map<string, { sessions: number; minutes: number }>();
+    const byMonth = new Map<string, { sessions: number; minutes: number }>();
     let totalMinutes = 0;
     let todaySessions = 0;
     let todayMinutes = 0;
 
     for (const s of sessions) {
+      const date = new Date(s.completedAt);
       const key = dayKey(s.completedAt);
       const bucket = byDay.get(key) ?? { sessions: 0, minutes: 0 };
       bucket.sessions += 1;
       bucket.minutes += s.minutes;
       byDay.set(key, bucket);
+
+      const mKey = monthKey(date.getFullYear(), date.getMonth());
+      const mBucket = byMonth.get(mKey) ?? { sessions: 0, minutes: 0 };
+      mBucket.sessions += 1;
+      mBucket.minutes += s.minutes;
+      byMonth.set(mKey, mBucket);
+
       totalMinutes += s.minutes;
       if (key === todayKey) {
         todaySessions += 1;
@@ -113,25 +141,76 @@ export default function ProgressView() {
       }
     }
 
-    const week: DayBucket[] = [];
     const base = startOfDay(new Date());
-    for (let i = 6; i >= 0; i -= 1) {
-      const d = new Date(base);
-      d.setDate(d.getDate() - i);
+
+    const weekStart = new Date(base);
+    const mondayOffset = (weekStart.getDay() + 6) % 7;
+    weekStart.setDate(weekStart.getDate() - mondayOffset);
+    const week: DayBucket[] = [];
+    for (let i = 0; i < 7; i += 1) {
+      const d = new Date(weekStart);
+      d.setDate(d.getDate() + i);
       const key = dayKey(d.getTime());
       const bucket = byDay.get(key);
       week.push({
         key,
-        label:
-          i === 0
-            ? "Today"
-            : d.toLocaleDateString(undefined, { weekday: "short" }),
+        label: d.toLocaleDateString(undefined, { weekday: "short" }),
+        fullLabel: d.toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+        }),
         sessions: bucket?.sessions ?? 0,
         minutes: bucket?.minutes ?? 0,
-        isToday: i === 0,
+        isCurrent: key === todayKey,
       });
     }
-    const weekMax = Math.max(...week.map((d) => d.minutes), 0);
+
+    const daysInMonth = new Date(
+      base.getFullYear(),
+      base.getMonth() + 1,
+      0
+    ).getDate();
+    const month: DayBucket[] = [];
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const d = new Date(base.getFullYear(), base.getMonth(), day);
+      const key = dayKey(d.getTime());
+      const bucket = byDay.get(key);
+      month.push({
+        key,
+        label: key === todayKey ? "Today" : String(day),
+        fullLabel: d.toLocaleDateString(undefined, {
+          month: "long",
+          day: "numeric",
+        }),
+        sessions: bucket?.sessions ?? 0,
+        minutes: bucket?.minutes ?? 0,
+        isCurrent: key === todayKey,
+      });
+    }
+
+    const year: DayBucket[] = [];
+    for (let monthIndex = 0; monthIndex < 12; monthIndex += 1) {
+      const d = new Date(base.getFullYear(), monthIndex, 1);
+      const key = monthKey(base.getFullYear(), monthIndex);
+      const bucket = byMonth.get(key);
+      year.push({
+        key,
+        label: d.toLocaleDateString(undefined, { month: "short" }),
+        fullLabel: d.toLocaleDateString(undefined, {
+          month: "long",
+          year: "numeric",
+        }),
+        sessions: bucket?.sessions ?? 0,
+        minutes: bucket?.minutes ?? 0,
+        isCurrent: monthIndex === base.getMonth(),
+      });
+    }
+
+    const makeChart = (buckets: DayBucket[]): RangeChart => ({
+      buckets,
+      max: Math.max(...buckets.map((d) => d.minutes), 0),
+    });
 
     const recent = [...sessions]
       .sort((a, b) => b.completedAt - a.completedAt)
@@ -143,8 +222,11 @@ export default function ProgressView() {
       todaySessions,
       todayMinutes,
       streak: computeStreak(new Set(byDay.keys())),
-      week,
-      weekMax,
+      charts: {
+        week: makeChart(week),
+        month: makeChart(month),
+        year: makeChart(year),
+      },
       recent,
     };
   }, [sessions]);
@@ -152,6 +234,8 @@ export default function ProgressView() {
   if (summary === null) {
     return <p className="loading">Loading…</p>;
   }
+
+  const chart = summary.charts[range];
 
   const syncNote = user ? (
     <p className="sync-note">
@@ -184,21 +268,6 @@ export default function ProgressView() {
     );
   }
 
-  if (summary.totalCount === 0) {
-    return (
-      <div className="progress">
-        {syncNote}
-        <div className="card empty">
-          <h2>No focus sessions yet</h2>
-          <p>Finish one focus timer and it will show up here.</p>
-          <Link href="/" className="btn">
-            Start a timer
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="progress">
       {syncNote}
@@ -222,21 +291,37 @@ export default function ProgressView() {
       </div>
 
       <div className="card">
-        <h2>Last 7 days</h2>
-        <div className="week">
-          {summary.week.map((day) => {
+        <div className="chart-head">
+          <h2>Activity</h2>
+          <div className="range-tabs" role="tablist" aria-label="Chart range">
+            {RANGES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                role="tab"
+                aria-selected={range === r.id}
+                className="range-tab"
+                onClick={() => setRange(r.id)}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={range === "month" ? "week week-grid" : "week"}>
+          {chart.buckets.map((day) => {
             const pct =
-              summary.weekMax > 0 ? Math.round((day.minutes / summary.weekMax) * 100) : 0;
+              chart.max > 0 ? Math.round((day.minutes / chart.max) * 100) : 0;
             return (
               <div
                 key={day.key}
-                className={day.isToday ? "week-row today" : "week-row"}
+                className={day.isCurrent ? "week-row today" : "week-row"}
               >
                 <span className="week-day">{day.label}</span>
                 <div
                   className="week-bar"
                   role="img"
-                  aria-label={`${day.label}: ${formatDuration(day.minutes)}`}
+                  aria-label={`${day.fullLabel}: ${formatDuration(day.minutes)}`}
                 >
                   <div className="week-fill" style={{ width: `${pct}%` }} />
                 </div>
@@ -251,14 +336,21 @@ export default function ProgressView() {
 
       <div className="card">
         <h2>Recent sessions</h2>
-        <ul className="recent">
-          {summary.recent.map((s) => (
-            <li key={s.id}>
-              <span className="recent-when">{formatSessionTime(s.completedAt)}</span>
-              <span className="recent-min">{s.minutes} min</span>
-            </li>
-          ))}
-        </ul>
+        {summary.recent.length > 0 ? (
+          <ul className="recent">
+            {summary.recent.map((s) => (
+              <li key={s.id}>
+                <span className="recent-when">{formatSessionTime(s.completedAt)}</span>
+                <span className="recent-min">{s.minutes} min</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="recent-empty">
+            No focus sessions yet.{" "}
+            <Link href="/">Start a timer</Link> and finish one to see it here.
+          </p>
+        )}
       </div>
     </div>
   );
