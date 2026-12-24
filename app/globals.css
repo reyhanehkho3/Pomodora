@@ -91,6 +91,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  padding-bottom: 48px;
 }
 
 button {
@@ -280,8 +281,8 @@ a {
 
 .main {
   flex: 1;
-  padding-top: 40px;
-  padding-bottom: 64px;
+  padding-top: 28px;
+  padding-bottom: 24px;
 }
 
 .page-head {
@@ -1608,46 +1609,32 @@ a {
 
 /* Footer */
 .site-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
   border-top: 1px solid var(--line);
+  background: var(--header-bg);
+  backdrop-filter: blur(8px);
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
 }
 
 .footer-inner {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px 28px;
-  flex-wrap: wrap;
-  padding-top: 22px;
-  padding-bottom: 26px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  text-align: center;
 }
 
 .footer-copy {
   margin: 0;
-  color: var(--ink);
+  color: var(--muted);
   font-weight: 600;
-}
-
-.footer-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  text-align: right;
-}
-
-.footer-note {
-  margin: 0;
-}
-
-.footer-note a {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.footer-note a:hover {
-  text-decoration: underline;
 }
 
 .profile-form {
@@ -1885,19 +1872,7 @@ a {
 @media (max-width: 640px) {
   .main {
     padding-top: 24px;
-    padding-bottom: 48px;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 20px;
-    padding-bottom: 24px;
-  }
-
-  .footer-meta {
-    align-items: flex-start;
-    text-align: left;
+    padding-bottom: 20px;
   }
 
   .timer {
@@ -1993,6 +1968,14 @@ a {
 }
 
 @media (max-width: 380px) {
+  body {
+    padding-bottom: 60px;
+  }
+
+  .site-footer {
+    font-size: 0.7rem;
+  }
+
   .bar-chart.dense .bar-columns,
   .bar-chart.dense .bar-x-axis {
     gap: 0;
