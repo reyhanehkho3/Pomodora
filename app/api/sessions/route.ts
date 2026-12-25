@@ -19,7 +19,7 @@ export async function GET() {
     if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
 
     const { rows } = await pool.query(
-      `SELECT id, minutes, completed_at, task_id, space_id
+      `SELECT id, minutes, completed_at, task_id, space_id, completed
          FROM focus_sessions
         WHERE user_id = $1
         ORDER BY completed_at DESC`,
@@ -33,6 +33,7 @@ export async function GET() {
         completedAt: Number(row.completed_at),
         taskId: row.task_id ? String(row.task_id) : null,
         spaceId: row.space_id ? String(row.space_id) : null,
+        completed: row.completed !== false,
       })),
     });
   } catch (error) {
@@ -61,6 +62,8 @@ export async function POST(request: Request) {
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
       return jsonError("Minutes must be a whole number between 1 and 180.", 400);
     }
+    const completed =
+      typeof body.completed === "boolean" ? body.completed : true;
 
     const taskId =
       typeof body.taskId === "string" && body.taskId.trim()
@@ -97,13 +100,14 @@ export async function POST(request: Request) {
     const id = randomUUID();
     const completedAt = Date.now();
     await pool.query(
-      `INSERT INTO focus_sessions (id, user_id, minutes, completed_at, task_id, space_id)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [id, user.id, minutes, completedAt, taskId, spaceId]
+      `INSERT INTO focus_sessions
+         (id, user_id, minutes, completed_at, task_id, space_id, completed)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [id, user.id, minutes, completedAt, taskId, spaceId, completed]
     );
 
     return Response.json(
-      { session: { id, minutes, completedAt, taskId, spaceId } },
+      { session: { id, minutes, completedAt, taskId, spaceId, completed } },
       { status: 201 }
     );
   } catch (error) {

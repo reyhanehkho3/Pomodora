@@ -4,6 +4,7 @@ export type FocusSession = {
   minutes: number;
   taskId: string | null;
   spaceId: string | null;
+  completed: boolean;
 };
 
 const SESSIONS_KEY = "pomodoro.sessions.v1";
@@ -15,6 +16,7 @@ type StoredSession = {
   minutes: number;
   taskId?: unknown;
   spaceId?: unknown;
+  completed?: unknown;
 };
 
 function isStoredSession(value: unknown): value is StoredSession {
@@ -34,6 +36,7 @@ function toSession(value: StoredSession): FocusSession {
     minutes: value.minutes,
     taskId: typeof value.taskId === "string" ? value.taskId : null,
     spaceId: typeof value.spaceId === "string" ? value.spaceId : null,
+    completed: value.completed !== false,
   };
 }
 
@@ -62,14 +65,22 @@ function saveSessions(sessions: FocusSession[]) {
 export function addFocusSession(
   minutes: number,
   taskId: string | null = null,
-  spaceId: string | null = null
+  spaceId: string | null = null,
+  completed = true
 ) {
   const sessions = loadSessions();
   const id =
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  sessions.push({ id, completedAt: Date.now(), minutes, taskId, spaceId });
+  sessions.push({
+    id,
+    completedAt: Date.now(),
+    minutes,
+    taskId,
+    spaceId,
+    completed,
+  });
   saveSessions(sessions);
 }
 
@@ -88,13 +99,14 @@ export async function fetchRemoteSessions(): Promise<FocusSession[]> {
 export async function addRemoteSession(
   minutes: number,
   taskId: string | null = null,
-  spaceId: string | null = null
+  spaceId: string | null = null,
+  completed = true
 ): Promise<void> {
   const res = await fetch("/api/sessions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
-    body: JSON.stringify({ minutes, taskId, spaceId }),
+    body: JSON.stringify({ minutes, taskId, spaceId, completed }),
   });
   if (!res.ok) throw new Error("Failed to save session");
   window.dispatchEvent(new Event(SESSIONS_EVENT));

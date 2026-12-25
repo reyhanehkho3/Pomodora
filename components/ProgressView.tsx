@@ -26,6 +26,7 @@ import {
   type Space,
 } from "@/lib/spaces";
 import { useAuth } from "./AuthContext";
+import FocusGarden from "./FocusGarden";
 
 type DayBucket = {
   key: string;
@@ -574,6 +575,8 @@ export default function ProgressView() {
           <p className="stat-sub">in a row with a focus session</p>
         </div>
       </div>
+
+      <FocusGarden sessions={sessions ?? []} />
 
       <div className="card">
         <div className="chart-head">

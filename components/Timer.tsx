@@ -93,14 +93,15 @@ function recordFocus(
   minutes: number,
   loggedIn: boolean,
   taskId: string | null,
-  spaceId: string | null
+  spaceId: string | null,
+  completed = true
 ) {
   if (loggedIn) {
-    void addRemoteSession(minutes, taskId, spaceId).catch(() =>
-      addFocusSession(minutes, taskId, spaceId)
+    void addRemoteSession(minutes, taskId, spaceId, completed).catch(() =>
+      addFocusSession(minutes, taskId, spaceId, completed)
     );
   } else {
-    addFocusSession(minutes, taskId, spaceId);
+    addFocusSession(minutes, taskId, spaceId, completed);
   }
 }
 
@@ -297,7 +298,7 @@ export default function Timer() {
       playBeep();
 
       if (state.mode === "focus") {
-        recordFocus(FOCUS_MINUTES, loggedIn, state.taskId, state.spaceId);
+        recordFocus(FOCUS_MINUTES, loggedIn, state.taskId, state.spaceId, true);
         const nextCycle = state.cycle + 1;
         if (nextCycle >= 4) {
           setState({
@@ -400,8 +401,10 @@ export default function Timer() {
         : duration - state.secondsLeft;
     const minutes = Math.max(1, Math.round(elapsedSeconds / 60));
     if (elapsedSeconds > 0) {
-      recordFocus(minutes, loggedIn, state.taskId, state.spaceId);
-      setMessage(`Saved ${plural(minutes, "minute")} of focus.`);
+      recordFocus(minutes, loggedIn, state.taskId, state.spaceId, false);
+      setMessage(
+        `Saved ${plural(minutes, "minute")} of focus. Finish a full session to grow your garden.`
+      );
     } else {
       setMessage("");
     }

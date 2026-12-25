@@ -137,8 +137,13 @@ export async function ensureSchema(): Promise<boolean> {
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
           minutes INTEGER NOT NULL,
           completed_at BIGINT NOT NULL,
-          task_id TEXT REFERENCES tasks(id) ON DELETE SET NULL
+          task_id TEXT REFERENCES tasks(id) ON DELETE SET NULL,
+          completed BOOLEAN NOT NULL DEFAULT TRUE
         )
+      `);
+      await pool.query(`
+        ALTER TABLE focus_sessions
+          ADD COLUMN IF NOT EXISTS completed BOOLEAN NOT NULL DEFAULT TRUE
       `);
       await pool.query(`
         ALTER TABLE focus_sessions
