@@ -587,7 +587,11 @@ export default function Timer() {
           <svg viewBox="0 0 260 260" aria-hidden="true">
             <circle className="ring-track" cx="130" cy="130" r={RING_RADIUS} />
             <circle
-              className="ring-progress"
+              className={[
+                "ring-progress",
+                state.running ? "is-live" : "",
+                state.running && progress > 0.8 ? "is-near-end" : "",
+              ].filter(Boolean).join(" ")}
               cx="130"
               cy="130"
               r={RING_RADIUS}

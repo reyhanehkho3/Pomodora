@@ -2338,7 +2338,7 @@ a {
 .streak-day.active { color: var(--ink); background: var(--short-soft); }
 .streak-day.linked::before { content: ""; position: absolute; right: 50%; top: 50%; width: 50%; height: 6px; margin-top: -3px; background: var(--short); border-radius: 3px; z-index: 0; }
 .streak-num-day { position: relative; z-index: 1; }
-.streak-pearl { position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
+.streak-pearl { transform: scale(var(--pearl-scale, 1)); position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
 .streak-foot { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 .streak-foot strong { color: var(--ink); }
 
@@ -2376,3 +2376,54 @@ input, select, textarea {
 }
 input::placeholder { color: var(--placeholder); }
 
+/* Motion: the timer ring breathes while focusing, and quickens near the end */
+.ring-progress.is-live {
+  animation: ring-breathe 3.6s ease-in-out infinite;
+}
+.ring-progress.is-live.is-near-end {
+  animation-duration: 1.4s;
+}
+@keyframes ring-breathe {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 8px var(--mode-color)); }
+}
+
+/* Motion: a finished session drops its pearl in and stretches the thread */
+.streak-pearl.fresh {
+  animation: pearl-drop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.streak-day.fresh.linked::before {
+  transform-origin: right center;
+  animation: thread-grow 0.5s ease-out 0.35s both;
+}
+.streak-day.fresh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--short);
+  animation: ripple 1s ease-out 0.2s both;
+  pointer-events: none;
+}
+@keyframes pearl-drop {
+  0% { opacity: 0; transform: translateY(-22px) scale(0.2); }
+  60% { opacity: 1; transform: translateY(3px) scale(1.12); }
+  100% { opacity: 1; transform: translateY(0) scale(var(--pearl-scale, 1)); }
+}
+@keyframes thread-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes ripple {
+  0% { opacity: 0.8; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-progress.is-live,
+  .streak-pearl.fresh,
+  .streak-day.fresh.linked::before,
+  .streak-day.fresh::after {
+    animation: none !important;
+  }
+}

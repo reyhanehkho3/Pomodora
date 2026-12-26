@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import type React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchRemoteSessions, loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
 import { dayKey, formatDuration, plural } from "@/lib/format";
 import { useAuth } from "./AuthContext";
@@ -21,6 +22,8 @@ function addDays(d: Date, n: number): Date {
 export default function StreakCalendar() {
   const { ready, user } = useAuth();
   const [sessions, setSessions] = useState<FocusSession[]>([]);
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const seenDays = useRef<Set<string> | null>(null);
 
   useEffect(() => {
     if (!ready) return;
@@ -94,6 +97,20 @@ export default function StreakCalendar() {
     };
   }, [sessions]);
 
+  // When a session finishes, the new day drops in. The first load is skipped,
+  // so existing streaks don't all animate on page open.
+  useEffect(() => {
+    const now = new Set(data.minutesByDay.keys());
+    const before = seenDays.current;
+    seenDays.current = now;
+    if (!before || before.size === 0) return;
+    const added = [...now].filter((k) => !before.has(k));
+    if (added.length === 0) return;
+    setFresh(new Set(added));
+    const timer = window.setTimeout(() => setFresh(new Set()), 1400);
+    return () => window.clearTimeout(timer);
+  }, [data]);
+
   const monthName = data.monthStart.toLocaleDateString(undefined, {
     month: "long",
     year: "numeric",
@@ -149,6 +166,7 @@ export default function StreakCalendar() {
                 isToday ? "today" : "",
                 isFuture ? "future" : "",
                 minutes && prevActive ? "linked" : "",
+                fresh.has(k) ? "fresh" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -159,7 +177,7 @@ export default function StreakCalendar() {
             >
               <span className="streak-num-day" aria-hidden="true">{cell.day}</span>
               {minutes ? (
-                <span className="streak-pearl" style={{ transform: `scale(${size})` }} aria-hidden="true" />
+                <span className={fresh.has(k) ? "streak-pearl fresh" : "streak-pearl"} style={{ "--pearl-scale": size } as React.CSSProperties} aria-hidden="true" />
               ) : null}
             </span>
           );

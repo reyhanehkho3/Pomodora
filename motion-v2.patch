@@ -1,0 +1,145 @@
+diff --git a/app/globals.css b/app/globals.css
+index dae3066..2656901 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -2338,7 +2338,7 @@ a {
+ .streak-day.active { color: var(--ink); background: var(--short-soft); }
+ .streak-day.linked::before { content: ""; position: absolute; right: 50%; top: 50%; width: 50%; height: 6px; margin-top: -3px; background: var(--short); border-radius: 3px; z-index: 0; }
+ .streak-num-day { position: relative; z-index: 1; }
+-.streak-pearl { position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
++.streak-pearl { transform: scale(var(--pearl-scale, 1)); position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
+ .streak-foot { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+ .streak-foot strong { color: var(--ink); }
+ 
+@@ -2376,3 +2376,54 @@ input, select, textarea {
+ }
+ input::placeholder { color: var(--placeholder); }
+ 
++/* Motion: the timer ring breathes while focusing, and quickens near the end */
++.ring-progress.is-live {
++  animation: ring-breathe 3.6s ease-in-out infinite;
++}
++.ring-progress.is-live.is-near-end {
++  animation-duration: 1.4s;
++}
++@keyframes ring-breathe {
++  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
++  50% { filter: drop-shadow(0 0 8px var(--mode-color)); }
++}
++
++/* Motion: a finished session drops its pearl in and stretches the thread */
++.streak-pearl.fresh {
++  animation: pearl-drop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
++}
++.streak-day.fresh.linked::before {
++  transform-origin: right center;
++  animation: thread-grow 0.5s ease-out 0.35s both;
++}
++.streak-day.fresh::after {
++  content: "";
++  position: absolute;
++  inset: 0;
++  border-radius: inherit;
++  border: 2px solid var(--short);
++  animation: ripple 1s ease-out 0.2s both;
++  pointer-events: none;
++}
++@keyframes pearl-drop {
++  0% { opacity: 0; transform: translateY(-22px) scale(0.2); }
++  60% { opacity: 1; transform: translateY(3px) scale(1.12); }
++  100% { opacity: 1; transform: translateY(0) scale(var(--pearl-scale, 1)); }
++}
++@keyframes thread-grow {
++  from { transform: scaleX(0); }
++  to { transform: scaleX(1); }
++}
++@keyframes ripple {
++  0% { opacity: 0.8; transform: scale(0.9); }
++  100% { opacity: 0; transform: scale(1.35); }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .ring-progress.is-live,
++  .streak-pearl.fresh,
++  .streak-day.fresh.linked::before,
++  .streak-day.fresh::after {
++    animation: none !important;
++  }
++}
+diff --git a/components/StreakCalendar.tsx b/components/StreakCalendar.tsx
+index 3b6aa0f..eae1968 100644
+--- a/components/StreakCalendar.tsx
++++ b/components/StreakCalendar.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+-import { useEffect, useMemo, useState } from "react";
++import type React from "react";
++import { useEffect, useMemo, useRef, useState } from "react";
+ import { fetchRemoteSessions, loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
+ import { dayKey, formatDuration, plural } from "@/lib/format";
+ import { useAuth } from "./AuthContext";
+@@ -21,6 +22,8 @@ function addDays(d: Date, n: number): Date {
+ export default function StreakCalendar() {
+   const { ready, user } = useAuth();
+   const [sessions, setSessions] = useState<FocusSession[]>([]);
++  const [fresh, setFresh] = useState<Set<string>>(new Set());
++  const seenDays = useRef<Set<string> | null>(null);
+ 
+   useEffect(() => {
+     if (!ready) return;
+@@ -94,6 +97,20 @@ export default function StreakCalendar() {
+     };
+   }, [sessions]);
+ 
++  // When a session finishes, the new day drops in. The first load is skipped,
++  // so existing streaks don't all animate on page open.
++  useEffect(() => {
++    const now = new Set(data.minutesByDay.keys());
++    const before = seenDays.current;
++    seenDays.current = now;
++    if (!before || before.size === 0) return;
++    const added = [...now].filter((k) => !before.has(k));
++    if (added.length === 0) return;
++    setFresh(new Set(added));
++    const timer = window.setTimeout(() => setFresh(new Set()), 1400);
++    return () => window.clearTimeout(timer);
++  }, [data]);
++
+   const monthName = data.monthStart.toLocaleDateString(undefined, {
+     month: "long",
+     year: "numeric",
+@@ -149,6 +166,7 @@ export default function StreakCalendar() {
+                 isToday ? "today" : "",
+                 isFuture ? "future" : "",
+                 minutes && prevActive ? "linked" : "",
++                fresh.has(k) ? "fresh" : "",
+               ]
+                 .filter(Boolean)
+                 .join(" ")}
+@@ -159,7 +177,7 @@ export default function StreakCalendar() {
+             >
+               <span className="streak-num-day" aria-hidden="true">{cell.day}</span>
+               {minutes ? (
+-                <span className="streak-pearl" style={{ transform: `scale(${size})` }} aria-hidden="true" />
++                <span className={fresh.has(k) ? "streak-pearl fresh" : "streak-pearl"} style={{ "--pearl-scale": size } as React.CSSProperties} aria-hidden="true" />
+               ) : null}
+             </span>
+           );
+diff --git a/components/Timer.tsx b/components/Timer.tsx
+index f7594fb..0766ae9 100644
+--- a/components/Timer.tsx
++++ b/components/Timer.tsx
+@@ -587,7 +587,11 @@ export default function Timer() {
+           <svg viewBox="0 0 260 260" aria-hidden="true">
+             <circle className="ring-track" cx="130" cy="130" r={RING_RADIUS} />
+             <circle
+-              className="ring-progress"
++              className={[
++                "ring-progress",
++                state.running ? "is-live" : "",
++                state.running && progress > 0.8 ? "is-near-end" : "",
++              ].filter(Boolean).join(" ")}
+               cx="130"
+               cy="130"
+               r={RING_RADIUS}

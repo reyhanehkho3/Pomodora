@@ -1,0 +1,312 @@
+diff --git a/app/globals.css b/app/globals.css
+index 87d38ec..2656901 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -2338,7 +2338,7 @@ a {
+ .streak-day.active { color: var(--ink); background: var(--short-soft); }
+ .streak-day.linked::before { content: ""; position: absolute; right: 50%; top: 50%; width: 50%; height: 6px; margin-top: -3px; background: var(--short); border-radius: 3px; z-index: 0; }
+ .streak-num-day { position: relative; z-index: 1; }
+-.streak-pearl { position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
++.streak-pearl { transform: scale(var(--pearl-scale, 1)); position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
+ .streak-foot { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+ .streak-foot strong { color: var(--ink); }
+ 
+@@ -2376,68 +2376,54 @@ input, select, textarea {
+ }
+ input::placeholder { color: var(--placeholder); }
+ 
+-/* Tide streak calendar */
+-.streak { display: flex; flex-direction: column; gap: 12px; }
+-.streak-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+-.streak-head h2 { margin: 0; }
+-.streak-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+-.streak-count { text-align: right; line-height: 1; }
+-.streak-num { display: block; font-size: 2.6rem; font-weight: 800; color: var(--accent); }
+-.streak-unit { font-size: 0.85rem; color: var(--muted); }
+-.streak-note { margin: 0; color: var(--muted); font-size: 0.92rem; }
+-.streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+-.streak-wd { font-size: 0.7rem; color: var(--muted); text-align: center; font-weight: 700; }
+-.streak-pad { aspect-ratio: 1; }
+-.streak-day { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: var(--surface-2); font-size: 0.8rem; color: var(--muted); }
+-.streak-day.future { opacity: 0.45; }
+-.streak-day.today { outline: 2px dashed var(--accent); outline-offset: 2px; color: var(--ink); }
+-.streak-day.active { color: var(--ink); background: var(--short-soft); }
+-.streak-day.linked::before { content: ""; position: absolute; right: 50%; top: 50%; width: 50%; height: 6px; margin-top: -3px; background: var(--short); border-radius: 3px; z-index: 0; }
+-.streak-num-day { position: relative; z-index: 1; }
+-.streak-pearl { position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
+-.streak-foot { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+-.streak-foot strong { color: var(--ink); }
++/* Motion: the timer ring breathes while focusing, and quickens near the end */
++.ring-progress.is-live {
++  animation: ring-breathe 3.6s ease-in-out infinite;
++}
++.ring-progress.is-live.is-near-end {
++  animation-duration: 1.4s;
++}
++@keyframes ring-breathe {
++  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
++  50% { filter: drop-shadow(0 0 8px var(--mode-color)); }
++}
+ 
+-/* Retro panel theme, matched to the reference timer */
+-:root, :root[data-theme] {
+-  color-scheme: light;
+-  --bg: #c4686a; --card: #b2bcbb; --ink: #111111; --muted: #2c3433; --line: #111111;
+-  --accent: #9a3a3a; --on-accent: #ffffff;
+-  --short: #2f6f73; --short-soft: #94bcc0; --long: #2f6f73; --long-soft: #94bcc0;
+-  --surface-1: #ffffff; --surface-2: #94bcc0; --surface-3: #7fa9ae; --surface-4: #6d9ca1;
+-  --surface-dashed: #a9c8cb; --border-hover: #111111; --placeholder: #3b4544;
+-  --header-bg: #c4686a; --error: #6b0f0f; --success: #1f5c5f; --success-soft: #94bcc0;
+-  --radius: 14px; --shadow: 0 6px 0 #111111;
+-}
+-body, html { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+-body { background: #c4686a; color: #111; }
+-h1, h2, h3, p, span, button, label { font-family: inherit; }
+-.card, .timer, .task-sidebar, .streak {
+-  background: #b2bcbb;
+-  border: 3px solid #111;
+-  border-radius: 18px;
+-  box-shadow: 0 8px 0 #111;
+-  color: #111;
++/* Motion: a finished session drops its pearl in and stretches the thread */
++.streak-pearl.fresh {
++  animation: pearl-drop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+ }
+-.btn, .btn.primary, .btn.ghost, .space-new-btn, .space-add-btn, .range-tab, .mode-tab {
+-  background: #ffffff;
+-  color: #111;
+-  border: 2px solid #111;
+-  border-radius: 8px;
+-  box-shadow: none;
+-  font-weight: 700;
++.streak-day.fresh.linked::before {
++  transform-origin: right center;
++  animation: thread-grow 0.5s ease-out 0.35s both;
+ }
+-.btn.primary:active { transform: translateY(2px); }
+-.btn:hover, .mode-tab:hover { background: #f1f1f1; }
+-.mode-tab[aria-selected="true"], .range-tab[aria-selected="true"] { background: #111; color: #fff; }
+-.streak-num, .streak-count .streak-num { color: #111; }
+-.streak-day { border: 2px solid #111; }
+-.streak-day.active { background: #94bcc0; }
+-.streak-foot { border-top-color: #111; }
+-input, select, textarea {
+-  background: #94bcc0 !important;
+-  color: #111 !important;
+-  border: 2px solid #111 !important;
+-  border-radius: 8px;
++.streak-day.fresh::after {
++  content: "";
++  position: absolute;
++  inset: 0;
++  border-radius: inherit;
++  border: 2px solid var(--short);
++  animation: ripple 1s ease-out 0.2s both;
++  pointer-events: none;
++}
++@keyframes pearl-drop {
++  0% { opacity: 0; transform: translateY(-22px) scale(0.2); }
++  60% { opacity: 1; transform: translateY(3px) scale(1.12); }
++  100% { opacity: 1; transform: translateY(0) scale(var(--pearl-scale, 1)); }
++}
++@keyframes thread-grow {
++  from { transform: scaleX(0); }
++  to { transform: scaleX(1); }
++}
++@keyframes ripple {
++  0% { opacity: 0.8; transform: scale(0.9); }
++  100% { opacity: 0; transform: scale(1.35); }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .ring-progress.is-live,
++  .streak-pearl.fresh,
++  .streak-day.fresh.linked::before,
++  .streak-day.fresh::after {
++    animation: none !important;
++  }
+ }
+-input::placeholder { color: #2c3433; }
+diff --git a/components/Reef.tsx b/components/Reef.tsx
+deleted file mode 100644
+index 7c000ae..0000000
+--- a/components/Reef.tsx
++++ /dev/null
+@@ -1,100 +0,0 @@
+-"use client";
+-
+-import { useEffect, useState } from "react";
+-import { fetchRemoteSessions, loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
+-import { fetchRemoteSpaces, loadSpaces, type Space } from "@/lib/spaces";
+-import { plural } from "@/lib/format";
+-import { useAuth } from "./AuthContext";
+-
+-function Fish({ color }: { color: string }) {
+-  return (
+-    <svg viewBox="0 0 60 36" aria-hidden="true">
+-      <path d="M16 18 2 5v26Z" fill={color} />
+-      <ellipse cx="34" cy="18" rx="23" ry="15" fill={color} />
+-      <path d="M28 5q8 13 0 26" stroke="#fff" strokeWidth="5" fill="none" opacity=".6" />
+-      <circle cx="46" cy="14" r="4" fill="#fff" />
+-      <circle cx="47" cy="14" r="2" fill="#10233f" />
+-    </svg>
+-  );
+-}
+-
+-/** growing: 0 to 1 while a focus session runs, otherwise null. */
+-export default function Reef({ growing = null }: { growing?: number | null }) {
+-  const { ready, user } = useAuth();
+-  const [sessions, setSessions] = useState<FocusSession[]>([]);
+-  const [spaces, setSpaces] = useState<Space[]>([]);
+-
+-  useEffect(() => {
+-    if (!ready) return;
+-    let live = true;
+-    const update = () => {
+-      if (!user) {
+-        setSessions(loadSessions());
+-        setSpaces(loadSpaces());
+-        return;
+-      }
+-      Promise.all([fetchRemoteSessions(), fetchRemoteSpaces()])
+-        .then(([a, b]) => {
+-          if (live) {
+-            setSessions(a);
+-            setSpaces(b);
+-          }
+-        })
+-        .catch(() => {});
+-    };
+-    update();
+-    window.addEventListener(SESSIONS_EVENT, update);
+-    return () => {
+-      live = false;
+-      window.removeEventListener(SESSIONS_EVENT, update);
+-    };
+-  }, [ready, user]);
+-
+-  const done = sessions
+-    .filter((s) => s.completed !== false)
+-    .sort((a, b) => a.completedAt - b.completedAt);
+-  const color = (s: FocusSession) => {
+-    const space = spaces.find((x) => x.id === s.spaceId);
+-    return space ? `var(--space-${space.color})` : "#ffc233";
+-  };
+-  const first = Math.max(0, done.length - 40);
+-
+-  return (
+-    <figure className="reef">
+-      <div className="reef-water">
+-        {done.slice(first).map((s, i) => {
+-          const n = first + i;
+-          return (
+-            <span
+-              key={s.id}
+-              className="reef-fish"
+-              style={{
+-                top: `${8 + ((n * 37) % 68)}%`,
+-                width: 34 + Math.min(s.minutes, 50) / 2,
+-                animationDuration: `${18 + ((n * 7) % 17)}s`,
+-                animationDelay: `-${(n * 11) % 31}s`,
+-              }}
+-            >
+-              <Fish color={color(s)} />
+-            </span>
+-          );
+-        })}
+-        {growing !== null ? (
+-          <div className="reef-bubble">
+-            <div style={{ width: `${30 + growing * 60}%` }}>
+-              <Fish color="#ff7a59" />
+-            </div>
+-          </div>
+-        ) : null}
+-        <div className="reef-sand" aria-hidden="true" />
+-      </div>
+-      <figcaption>
+-        {growing !== null
+-          ? "A new fish is growing. Finish the session to set it free."
+-          : done.length
+-            ? `${plural(done.length, "session")} finished. Your reef is alive with your work.`
+-            : "Your reef is quiet. Finish a session to add your first fish."}
+-      </figcaption>
+-    </figure>
+-  );
+-}
+diff --git a/components/StreakCalendar.tsx b/components/StreakCalendar.tsx
+index 3b6aa0f..eae1968 100644
+--- a/components/StreakCalendar.tsx
++++ b/components/StreakCalendar.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+-import { useEffect, useMemo, useState } from "react";
++import type React from "react";
++import { useEffect, useMemo, useRef, useState } from "react";
+ import { fetchRemoteSessions, loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
+ import { dayKey, formatDuration, plural } from "@/lib/format";
+ import { useAuth } from "./AuthContext";
+@@ -21,6 +22,8 @@ function addDays(d: Date, n: number): Date {
+ export default function StreakCalendar() {
+   const { ready, user } = useAuth();
+   const [sessions, setSessions] = useState<FocusSession[]>([]);
++  const [fresh, setFresh] = useState<Set<string>>(new Set());
++  const seenDays = useRef<Set<string> | null>(null);
+ 
+   useEffect(() => {
+     if (!ready) return;
+@@ -94,6 +97,20 @@ export default function StreakCalendar() {
+     };
+   }, [sessions]);
+ 
++  // When a session finishes, the new day drops in. The first load is skipped,
++  // so existing streaks don't all animate on page open.
++  useEffect(() => {
++    const now = new Set(data.minutesByDay.keys());
++    const before = seenDays.current;
++    seenDays.current = now;
++    if (!before || before.size === 0) return;
++    const added = [...now].filter((k) => !before.has(k));
++    if (added.length === 0) return;
++    setFresh(new Set(added));
++    const timer = window.setTimeout(() => setFresh(new Set()), 1400);
++    return () => window.clearTimeout(timer);
++  }, [data]);
++
+   const monthName = data.monthStart.toLocaleDateString(undefined, {
+     month: "long",
+     year: "numeric",
+@@ -149,6 +166,7 @@ export default function StreakCalendar() {
+                 isToday ? "today" : "",
+                 isFuture ? "future" : "",
+                 minutes && prevActive ? "linked" : "",
++                fresh.has(k) ? "fresh" : "",
+               ]
+                 .filter(Boolean)
+                 .join(" ")}
+@@ -159,7 +177,7 @@ export default function StreakCalendar() {
+             >
+               <span className="streak-num-day" aria-hidden="true">{cell.day}</span>
+               {minutes ? (
+-                <span className="streak-pearl" style={{ transform: `scale(${size})` }} aria-hidden="true" />
++                <span className={fresh.has(k) ? "streak-pearl fresh" : "streak-pearl"} style={{ "--pearl-scale": size } as React.CSSProperties} aria-hidden="true" />
+               ) : null}
+             </span>
+           );
+diff --git a/components/Timer.tsx b/components/Timer.tsx
+index f7594fb..0766ae9 100644
+--- a/components/Timer.tsx
++++ b/components/Timer.tsx
+@@ -587,7 +587,11 @@ export default function Timer() {
+           <svg viewBox="0 0 260 260" aria-hidden="true">
+             <circle className="ring-track" cx="130" cy="130" r={RING_RADIUS} />
+             <circle
+-              className="ring-progress"
++              className={[
++                "ring-progress",
++                state.running ? "is-live" : "",
++                state.running && progress > 0.8 ? "is-near-end" : "",
++              ].filter(Boolean).join(" ")}
+               cx="130"
+               cy="130"
+               r={RING_RADIUS}
