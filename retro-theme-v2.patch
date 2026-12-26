@@ -1,0 +1,506 @@
+diff --git a/app/globals.css b/app/globals.css
+index dcd5b67..d8078b0 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -1,3 +1,4 @@
++@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap");
+ :root {
+   color-scheme: dark;
+   --bg: #171210;
+@@ -1194,12 +1195,13 @@ a {
+ 
+ .focus-layout {
+   display: grid;
+-  grid-template-columns: minmax(260px, 320px) minmax(0, 480px) minmax(260px, 320px);
+-  grid-template-areas: "tasks timer .";
++  grid-template-columns: minmax(240px, 300px) minmax(0, 480px) minmax(240px, 300px);
++  grid-template-areas: "tasks timer streak";
+   justify-content: space-between;
+   align-items: start;
+ }
+ 
++.streak { grid-area: streak; position: sticky; top: 86px; align-self: start; }
+ .focus-main {
+   grid-area: timer;
+   min-width: 0;
+@@ -1960,20 +1962,6 @@ a {
+   }
+ }
+ 
+-/* Rose window */
+-.rose { text-align: center; --glass-plain: #d9c7a3; }
+-.rose-goal, .rose-detail { color: var(--muted); margin: 4px 0; min-height: 1.5em; }
+-.rose-art { display: block; width: 100%; max-width: 420px; margin: 12px auto; }
+-.rose-frame { fill: none; stroke: var(--line); stroke-width: 5; }
+-.rose-pane { fill: var(--surface-1); stroke: var(--line); stroke-width: 3.5; stroke-linejoin: round; }
+-.rose-pane.lit { stroke: #0d0a09; cursor: pointer; }
+-.rose-pane.lit:hover, .rose-pane.lit:focus-visible, .rose-pane.selected { filter: brightness(1.25); outline: none; stroke: var(--ink); }
+-.rose-pane.next { stroke: var(--accent); stroke-dasharray: 7 6; }
+-.rose-hub { fill: var(--surface-4); stroke: #0d0a09; stroke-width: 3; }
+-.rose-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+-.rose-shelf button { background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 8px; cursor: pointer; }
+-.rose-shelf button[aria-pressed="true"] { border-color: var(--accent); }
+-.rose-shelf svg { display: block; width: 64px; height: 64px; }
+ 
+ /* Footer */
+ .site-footer {
+@@ -2229,7 +2217,7 @@ a {
+ @media (max-width: 1080px) {
+   .focus-layout {
+     grid-template-columns: minmax(240px, 280px) minmax(0, 480px);
+-    grid-template-areas: "tasks timer";
++    grid-template-areas: "tasks timer" "streak streak";
+     justify-content: center;
+     gap: 24px;
+   }
+@@ -2240,6 +2228,7 @@ a {
+     grid-template-columns: minmax(0, 480px);
+     grid-template-areas:
+       "timer"
++      "streak"
+       "tasks";
+     justify-content: center;
+     gap: 0;
+@@ -2378,3 +2367,69 @@ a {
+ 
+ 
+ }
++
++/* Tide streak calendar */
++.streak { display: flex; flex-direction: column; gap: 12px; }
++.streak-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
++.streak-head h2 { margin: 0; }
++.streak-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
++.streak-count { text-align: right; line-height: 1; }
++.streak-num { display: block; font-size: 2.6rem; font-weight: 800; color: var(--accent); }
++.streak-unit { font-size: 0.85rem; color: var(--muted); }
++.streak-note { margin: 0; color: var(--muted); font-size: 0.92rem; }
++.streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
++.streak-wd { font-size: 0.7rem; color: var(--muted); text-align: center; font-weight: 700; }
++.streak-pad { aspect-ratio: 1; }
++.streak-day { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: var(--surface-2); font-size: 0.8rem; color: var(--muted); }
++.streak-day.future { opacity: 0.45; }
++.streak-day.today { outline: 2px dashed var(--accent); outline-offset: 2px; color: var(--ink); }
++.streak-day.active { color: var(--ink); background: var(--short-soft); }
++.streak-day.linked::before { content: ""; position: absolute; right: 50%; top: 50%; width: 50%; height: 6px; margin-top: -3px; background: var(--short); border-radius: 3px; z-index: 0; }
++.streak-num-day { position: relative; z-index: 1; }
++.streak-pearl { position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
++.streak-foot { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
++.streak-foot strong { color: var(--ink); }
++
++/* Retro panel theme, matched to the reference timer */
++:root, :root[data-theme] {
++  color-scheme: light;
++  --bg: #c4686a; --card: #b2bcbb; --ink: #111111; --muted: #2c3433; --line: #111111;
++  --accent: #9a3a3a; --on-accent: #ffffff;
++  --short: #2f6f73; --short-soft: #94bcc0; --long: #2f6f73; --long-soft: #94bcc0;
++  --surface-1: #ffffff; --surface-2: #94bcc0; --surface-3: #7fa9ae; --surface-4: #6d9ca1;
++  --surface-dashed: #a9c8cb; --border-hover: #111111; --placeholder: #3b4544;
++  --header-bg: #c4686a; --error: #6b0f0f; --success: #1f5c5f; --success-soft: #94bcc0;
++  --radius: 14px; --shadow: 0 6px 0 #111111;
++}
++body, html { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
++body { background: #c4686a; color: #111; }
++h1, h2, h3, p, span, button, label { font-family: inherit; }
++.card, .timer, .task-sidebar, .streak {
++  background: #b2bcbb;
++  border: 3px solid #111;
++  border-radius: 18px;
++  box-shadow: 0 8px 0 #111;
++  color: #111;
++}
++.btn, .btn.primary, .btn.ghost, .space-new-btn, .space-add-btn, .range-tab, .mode-tab {
++  background: #ffffff;
++  color: #111;
++  border: 2px solid #111;
++  border-radius: 8px;
++  box-shadow: none;
++  font-weight: 700;
++}
++.btn.primary:active { transform: translateY(2px); }
++.btn:hover, .mode-tab:hover { background: #f1f1f1; }
++.mode-tab[aria-selected="true"], .range-tab[aria-selected="true"] { background: #111; color: #fff; }
++.streak-num, .streak-count .streak-num { color: #111; }
++.streak-day { border: 2px solid #111; }
++.streak-day.active { background: #94bcc0; }
++.streak-foot { border-top-color: #111; }
++input, select, textarea {
++  background: #94bcc0 !important;
++  color: #111 !important;
++  border: 2px solid #111 !important;
++  border-radius: 8px;
++}
++input::placeholder { color: #2c3433; }
+diff --git a/components/ProgressView.tsx b/components/ProgressView.tsx
+index 3a15c3a..1cd569d 100644
+--- a/components/ProgressView.tsx
++++ b/components/ProgressView.tsx
+@@ -26,7 +26,6 @@ import {
+   type Space,
+ } from "@/lib/spaces";
+ import { useAuth } from "./AuthContext";
+-import RoseWindow from "./RoseWindow";
+ 
+ type DayBucket = {
+   key: string;
+@@ -578,11 +577,6 @@ export default function ProgressView() {
+     <div className="progress">
+       {syncNote}
+ 
+-      <RoseWindow
+-        sessions={sessions ?? []}
+-        tasks={tasks}
+-        spaces={spaces}
+-      />
+ 
+       <div className="stats">
+         <div className="stat">
+diff --git a/components/RoseWindow.tsx b/components/RoseWindow.tsx
+deleted file mode 100644
+index 0ec0a84..0000000
+--- a/components/RoseWindow.tsx
++++ /dev/null
+@@ -1,138 +0,0 @@
+-"use client";
+-
+-import { useState } from "react";
+-import Link from "next/link";
+-import { plural } from "@/lib/format";
+-import type { FocusSession } from "@/lib/sessions";
+-import type { Space } from "@/lib/spaces";
+-import type { Task } from "@/lib/tasks";
+-
+-// Rings from the centre out: [pane count, inner radius, outer radius]
+-const RINGS = [[4, 14, 62], [8, 62, 122], [12, 122, 184]] as const;
+-
+-function point(r: number, turn: number) {
+-  const a = turn * Math.PI * 2 - Math.PI / 2;
+-  return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+-}
+-
+-const PANES = RINGS.flatMap(([count, inner, outer]) =>
+-  Array.from({ length: count }, (_, i) => {
+-    const a = i / count;
+-    const b = (i + 1) / count;
+-    return `M${point(inner, a)} L${point(outer, a)} A${outer} ${outer} 0 0 1 ${point(outer, b)} L${point(inner, b)} A${inner} ${inner} 0 0 0 ${point(inner, a)}Z`;
+-  })
+-);
+-const SIZE = PANES.length;
+-
+-export default function RoseWindow({
+-  sessions,
+-  tasks,
+-  spaces,
+-}: {
+-  sessions: FocusSession[];
+-  tasks: Task[];
+-  spaces: Space[];
+-}) {
+-  const [selected, setSelected] = useState<string | null>(null);
+-  const [viewing, setViewing] = useState<number | null>(null);
+-
+-  const done = sessions
+-    .filter((s) => s.completed !== false)
+-    .sort((a, b) => a.completedAt - b.completedAt);
+-  const finished = Math.floor(done.length / SIZE);
+-  const shown = viewing ?? finished;
+-  const panes = done.slice(shown * SIZE, (shown + 1) * SIZE);
+-  const left = SIZE - (done.length % SIZE);
+-
+-  function spaceOf(s: FocusSession) {
+-    const id = s.spaceId ?? tasks.find((t) => t.id === s.taskId)?.spaceId;
+-    return spaces.find((space) => space.id === id);
+-  }
+-  const colorOf = (s: FocusSession) => {
+-    const space = spaceOf(s);
+-    return space ? `var(--space-${space.color})` : "var(--glass-plain)";
+-  };
+-
+-  function describe(s: FocusSession) {
+-    const task = tasks.find((t) => t.id === s.taskId)?.title ?? "Focus session";
+-    const date = new Date(s.completedAt).toLocaleDateString(undefined, {
+-      month: "short",
+-      day: "numeric",
+-    });
+-    return [task, spaceOf(s)?.name, `${s.minutes} min`, date]
+-      .filter(Boolean)
+-      .join(", ");
+-  }
+-  const picked = panes.find((s) => s.id === selected);
+-
+-  return (
+-    <section className="card rose" aria-labelledby="rose-title">
+-      <h2 id="rose-title">
+-        {viewing === null ? `Window ${finished + 1}` : `Window ${viewing + 1}, finished`}
+-      </h2>
+-      <p className="rose-goal">
+-        {viewing !== null
+-          ? "Every pane here is a session you saw through."
+-          : `${plural(left, "session")} until this window is complete.`}
+-      </p>
+-
+-      <svg viewBox="-192 -192 384 384" className="rose-art">
+-        <circle r="189" className="rose-frame" />
+-        {PANES.map((d, i) => {
+-          const s = panes[i];
+-          if (!s) {
+-            const next = viewing === null && i === panes.length;
+-            return <path key={i} d={d} className={next ? "rose-pane next" : "rose-pane"} />;
+-          }
+-          return (
+-            <path
+-              key={s.id}
+-              d={d}
+-              className={s.id === selected ? "rose-pane lit selected" : "rose-pane lit"}
+-              style={{ fill: colorOf(s) }}
+-              role="button"
+-              tabIndex={0}
+-              aria-label={describe(s)}
+-              onClick={() => setSelected(s.id)}
+-              onKeyDown={(e) => {
+-                if (e.key === "Enter" || e.key === " ") {
+-                  e.preventDefault();
+-                  setSelected(s.id);
+-                }
+-              }}
+-            />
+-          );
+-        })}
+-        <circle r="14" className="rose-hub" />
+-      </svg>
+-
+-      <p className="rose-detail" aria-live="polite">
+-        {picked ? (
+-          describe(picked)
+-        ) : done.length === 0 ? (
+-          <Link href="/">Start a timer to fit your first pane</Link>
+-        ) : (
+-          "Select a pane to see the work behind it."
+-        )}
+-      </p>
+-
+-      {finished > 0 ? (
+-        <div className="rose-shelf">
+-          {Array.from({ length: finished }, (_, w) => (
+-            <button key={w} type="button" aria-pressed={viewing === w} onClick={() => setViewing(w)}>
+-              <svg viewBox="-190 -190 380 380" aria-hidden="true">
+-                {done.slice(w * SIZE, (w + 1) * SIZE).map((s, i) => (
+-                  <path key={s.id} d={PANES[i]} style={{ fill: colorOf(s) }} />
+-                ))}
+-              </svg>
+-              Window {w + 1}
+-            </button>
+-          ))}
+-          <button type="button" aria-pressed={viewing === null} onClick={() => setViewing(null)}>
+-            In progress
+-          </button>
+-        </div>
+-      ) : null}
+-    </section>
+-  );
+-}
+diff --git a/components/StreakCalendar.tsx b/components/StreakCalendar.tsx
+new file mode 100644
+index 0000000..3b6aa0f
+--- /dev/null
++++ b/components/StreakCalendar.tsx
+@@ -0,0 +1,179 @@
++"use client";
++
++import { useEffect, useMemo, useState } from "react";
++import { fetchRemoteSessions, loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
++import { dayKey, formatDuration, plural } from "@/lib/format";
++import { useAuth } from "./AuthContext";
++
++const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
++
++function addDays(d: Date, n: number): Date {
++  const r = new Date(d);
++  r.setDate(r.getDate() + n);
++  return r;
++}
++
++/**
++ * Tide streak: each focus day is a pearl that grows with the time you gave.
++ * Pearls on consecutive days are strung together, so a streak reads as one
++ * unbroken thread across the month.
++ */
++export default function StreakCalendar() {
++  const { ready, user } = useAuth();
++  const [sessions, setSessions] = useState<FocusSession[]>([]);
++
++  useEffect(() => {
++    if (!ready) return;
++    let live = true;
++    const update = () => {
++      if (!user) {
++        setSessions(loadSessions());
++        return;
++      }
++      fetchRemoteSessions()
++        .then((list) => live && setSessions(list))
++        .catch(() => {});
++    };
++    update();
++    window.addEventListener(SESSIONS_EVENT, update);
++    return () => {
++      live = false;
++      window.removeEventListener(SESSIONS_EVENT, update);
++    };
++  }, [ready, user]);
++
++  const data = useMemo(() => {
++    const minutesByDay = new Map<string, number>();
++    for (const s of sessions) {
++      if (s.completed === false) continue;
++      const k = dayKey(s.completedAt);
++      minutesByDay.set(k, (minutesByDay.get(k) ?? 0) + s.minutes);
++    }
++
++    const today = new Date();
++    today.setHours(0, 0, 0, 0);
++    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
++    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
++    const lead = (monthStart.getDay() + 6) % 7;
++
++    // Current streak: count back from today, or from yesterday if today is still empty.
++    let cursor = new Date(today);
++    if (!minutesByDay.has(dayKey(cursor.getTime()))) cursor = addDays(cursor, -1);
++    let streak = 0;
++    while (minutesByDay.has(dayKey(cursor.getTime()))) {
++      streak += 1;
++      cursor = addDays(cursor, -1);
++    }
++
++    // Longest streak across all recorded days.
++    const keys = [...minutesByDay.keys()].sort();
++    let longest = 0;
++    let run = 0;
++    let prev: Date | null = null;
++    for (const k of keys) {
++      const [y, m, d] = k.split("-").map(Number);
++      const date = new Date(y, m - 1, d);
++      run = prev && dayKey(addDays(prev, 1).getTime()) === k ? run + 1 : 1;
++      longest = Math.max(longest, run);
++      prev = date;
++    }
++
++    const activeThisMonth = Array.from({ length: daysInMonth }, (_, i) =>
++      minutesByDay.has(dayKey(addDays(monthStart, i).getTime()))
++    ).filter(Boolean).length;
++
++    return {
++      today,
++      monthStart,
++      daysInMonth,
++      lead,
++      minutesByDay,
++      streak,
++      longest,
++      activeThisMonth,
++    };
++  }, [sessions]);
++
++  const monthName = data.monthStart.toLocaleDateString(undefined, {
++    month: "long",
++    year: "numeric",
++  });
++
++  const cells: Array<{ key: string; day: number | null }> = [];
++  for (let i = 0; i < data.lead; i += 1) cells.push({ key: `pad-${i}`, day: null });
++  for (let d = 1; d <= data.daysInMonth; d += 1) cells.push({ key: `d-${d}`, day: d });
++
++  return (
++    <aside className="card streak" aria-labelledby="streak-title">
++      <div className="streak-head">
++        <div>
++          <h2 id="streak-title">Tide streak</h2>
++          <p className="streak-sub">{monthName}</p>
++        </div>
++        <div className="streak-count" aria-live="polite">
++          <span className="streak-num">{data.streak}</span>
++          <span className="streak-unit">{data.streak === 1 ? "day" : "days"}</span>
++        </div>
++      </div>
++
++      <p className="streak-note">
++        {data.streak > 0
++          ? `Keep the thread going. Focus today to add pearl ${data.streak + 1}.`
++          : "Finish a session today to start your first thread."}
++      </p>
++
++      <div className="streak-grid" role="grid" aria-label={`Focus days in ${monthName}`}>
++        {WEEKDAYS.map((w) => (
++          <span key={w} className="streak-wd" aria-hidden="true">
++            {w}
++          </span>
++        ))}
++        {cells.map((cell) => {
++          if (cell.day === null) return <span key={cell.key} className="streak-pad" aria-hidden="true" />;
++          const date = addDays(data.monthStart, cell.day - 1);
++          const k = dayKey(date.getTime());
++          const minutes = data.minutesByDay.get(k) ?? 0;
++          const isToday = date.getTime() === data.today.getTime();
++          const isFuture = date > data.today;
++          const prevActive = data.minutesByDay.has(dayKey(addDays(date, -1).getTime()));
++          const size = minutes ? Math.min(1, 0.45 + minutes / 150) : 0;
++          const label = `${date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}: ${
++            minutes ? `${formatDuration(minutes)} focused` : "no focus"
++          }`;
++          return (
++            <span
++              key={cell.key}
++              className={[
++                "streak-day",
++                minutes ? "active" : "",
++                isToday ? "today" : "",
++                isFuture ? "future" : "",
++                minutes && prevActive ? "linked" : "",
++              ]
++                .filter(Boolean)
++                .join(" ")}
++              role="gridcell"
++              aria-label={label}
++              title={label}
++              tabIndex={minutes ? 0 : -1}
++            >
++              <span className="streak-num-day" aria-hidden="true">{cell.day}</span>
++              {minutes ? (
++                <span className="streak-pearl" style={{ transform: `scale(${size})` }} aria-hidden="true" />
++              ) : null}
++            </span>
++          );
++        })}
++      </div>
++
++      <div className="streak-foot">
++        <span>
++          <strong>{data.longest}</strong> best {data.longest === 1 ? "day" : "days"}
++        </span>
++        <span>
++          {plural(data.activeThisMonth, "day")} this month
++        </span>
++      </div>
++    </aside>
++  );
++}
+diff --git a/components/Timer.tsx b/components/Timer.tsx
+index 1a8450b..f7594fb 100644
+--- a/components/Timer.tsx
++++ b/components/Timer.tsx
+@@ -22,6 +22,7 @@ import {
+ } from "@/lib/spaces";
+ import { formatClock, plural } from "@/lib/format";
+ import { useAuth } from "./AuthContext";
++import StreakCalendar from "./StreakCalendar";
+ 
+ type Mode = "focus" | "short" | "long";
+ 
+@@ -622,6 +623,7 @@ export default function Timer() {
+         </div>
+       </div>
+ 
++      <StreakCalendar />
+       <aside className="card task-sidebar" aria-labelledby="tasks-title">
+         <div className="space-head">
+           <h2 id="spaces-title">Spaces</h2>

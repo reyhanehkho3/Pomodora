@@ -22,6 +22,7 @@ import {
 } from "@/lib/spaces";
 import { formatClock, plural } from "@/lib/format";
 import { useAuth } from "./AuthContext";
+import StreakCalendar from "./StreakCalendar";
 
 type Mode = "focus" | "short" | "long";
 
@@ -622,6 +623,7 @@ export default function Timer() {
         </div>
       </div>
 
+      <StreakCalendar />
       <aside className="card task-sidebar" aria-labelledby="tasks-title">
         <div className="space-head">
           <h2 id="spaces-title">Spaces</h2>
