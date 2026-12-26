@@ -1960,393 +1960,20 @@ a {
   }
 }
 
-/* Focus Constellation Atlas */
-.sky {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-}
-
-.sky-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 22px;
-  flex-wrap: wrap;
-  padding: 24px 26px 18px;
-}
-
-.sky-head-copy {
-  min-width: 0;
-}
-
-.sky-eyebrow {
-  margin: 0 0 5px;
-  color: var(--accent);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.sky-head h2 {
-  margin: 0;
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
-}
-
-.sky-lead {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.sky-metrics {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  flex: none;
-  padding: 9px 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-1);
-  white-space: nowrap;
-}
-
-.sky-metric {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.sky-metric-value {
-  color: var(--accent);
-  font-size: 1.08rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.sky-metric-label {
-  color: var(--muted);
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-
-.sky-metric-sep {
-  width: 1px;
-  height: 14px;
-  background: var(--line);
-}
-
-.sky-canvas-wrap {
-  position: relative;
-  overflow: hidden;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--sky-edge);
-}
-
-.sky-art {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.sky-grid circle,
-.sky-grid line {
-  fill: none;
-  stroke: var(--sky-grid);
-  stroke-width: 1;
-}
-
-.sky-dust-star {
-  fill: var(--sky-dust);
-  animation: sky-twinkle 4.5s ease-in-out infinite alternate;
-}
-
-.sky-edge {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.sky-edge.lit {
-  stroke: var(--sky-edge-lit);
-  stroke-width: 1.35;
-}
-
-.sky-edge.ghost {
-  stroke: var(--sky-edge-ghost);
-  stroke-width: 1;
-  stroke-dasharray: 4 5;
-}
-
-.sky-ghost-star {
-  fill: none;
-  stroke: var(--sky-ghost-star);
-  stroke-width: 1.1;
-  stroke-dasharray: 2 2;
-}
-
-.sky-constellation-label {
-  fill: var(--sky-label);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-.sky-star {
-  cursor: pointer;
-  outline: none;
-  animation: sky-star-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.sky-star-halo {
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-.sky-star:hover .sky-star-halo,
-.sky-star:focus-visible .sky-star-halo {
-  opacity: 0.42;
-}
-
-.sky-star:focus-visible {
-  filter: drop-shadow(0 0 6px var(--accent));
-}
-
-.sky-inspector {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px;
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  box-shadow: var(--shadow-md);
-  backdrop-filter: blur(8px);
-  animation: sky-fade-in 0.2s ease both;
-}
-
-.sky-inspector-main {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-
-.sky-inspector-dot {
-  width: 10px;
-  height: 10px;
-  flex: none;
-  border-radius: 50%;
-}
-
-.sky-inspector-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sky-inspector-meta {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.sky-inspector-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.sky-inspector-close:hover {
-  background: var(--surface-3);
-  color: var(--ink);
-}
-
-.sky-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  animation: sky-fade-in 0.4s ease both;
-}
-
-.sky-empty-card {
-  width: min(100%, 330px);
-  padding: 18px 22px;
-  border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  box-shadow: var(--shadow-md);
-  text-align: center;
-  backdrop-filter: blur(6px);
-}
-
-.sky-empty-title {
-  margin: 0 0 5px;
-  color: var(--ink);
-  font-size: 1.02rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.sky-empty-copy {
-  margin: 0 0 13px;
-  color: var(--muted);
-  font-size: 0.84rem;
-  line-height: 1.45;
-}
-
-.sky-empty-copy strong {
-  color: var(--ink);
-}
-
-.sky-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 0.84rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: filter 0.15s;
-}
-
-.sky-cta:hover {
-  filter: brightness(0.95);
-}
-
-.sky-cta:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.sky-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  flex-wrap: wrap;
-  padding: 14px 26px 16px;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.sky-foot-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.sky-foot-label {
-  margin: 0;
-}
-
-.sky-foot-label strong {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.sky-foot-sub {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.sky-bar {
-  width: 110px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-
-.sky-bar span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
-  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sky-hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.partial-badge {
-  display: inline-block;
-  margin-right: 7px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--surface-3);
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  vertical-align: middle;
-}
-
-@keyframes sky-star-in {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes sky-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes sky-twinkle {
-  from {
-    opacity: 0.3;
-  }
-  to {
-    opacity: 0.95;
-  }
-}
+/* Rose window */
+.rose { text-align: center; --glass-plain: #d9c7a3; }
+.rose-goal, .rose-detail { color: var(--muted); margin: 4px 0; min-height: 1.5em; }
+.rose-art { display: block; width: 100%; max-width: 420px; margin: 12px auto; }
+.rose-frame { fill: none; stroke: var(--line); stroke-width: 5; }
+.rose-pane { fill: var(--surface-1); stroke: var(--line); stroke-width: 3.5; stroke-linejoin: round; }
+.rose-pane.lit { stroke: #0d0a09; cursor: pointer; }
+.rose-pane.lit:hover, .rose-pane.lit:focus-visible, .rose-pane.selected { filter: brightness(1.25); outline: none; stroke: var(--ink); }
+.rose-pane.next { stroke: var(--accent); stroke-dasharray: 7 6; }
+.rose-hub { fill: var(--surface-4); stroke: #0d0a09; stroke-width: 3; }
+.rose-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.rose-shelf button { background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 8px; cursor: pointer; }
+.rose-shelf button[aria-pressed="true"] { border-color: var(--accent); }
+.rose-shelf svg { display: block; width: 64px; height: 64px; }
 
 /* Footer */
 .site-footer {
@@ -2582,61 +2209,17 @@ a {
     border-radius: 20px;
   }
 
-  .sky-head {
-    padding: 18px 18px 14px;
-  }
 
-  .sky-head h2 {
-    font-size: 1.18rem;
-  }
 
-  .sky-lead {
-    font-size: 0.84rem;
-  }
 
-  .sky-metrics {
-    padding: 8px 13px;
-    gap: 11px;
-  }
 
-  .sky-metric-value {
-    font-size: 1rem;
-  }
 
-  .sky-foot {
-    padding: 12px 18px 14px;
-    font-size: 0.78rem;
-  }
 
-  .sky-empty {
-    padding: 10px;
-  }
 
-  .sky-empty-card {
-    padding: 13px 16px;
-    border-radius: 15px;
-  }
 
-  .sky-empty-title {
-    font-size: 0.92rem;
-  }
 
-  .sky-empty-copy {
-    margin-bottom: 10px;
-    font-size: 0.78rem;
-  }
 
-  .sky-cta {
-    padding: 8px 14px;
-    font-size: 0.8rem;
-  }
 
-  .sky-inspector {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    padding: 9px 12px;
-  }
 
   .task-detail {
     margin-left: 0;
@@ -2763,27 +2346,10 @@ a {
     padding-bottom: 60px;
   }
 
-  .sky-empty {
-    padding: 8px;
-  }
 
-  .sky-empty-card {
-    padding: 10px 12px;
-  }
 
-  .sky-empty-title {
-    font-size: 0.86rem;
-  }
 
-  .sky-empty-copy {
-    margin-bottom: 8px;
-    font-size: 0.74rem;
-  }
 
-  .sky-cta {
-    padding: 7px 12px;
-    font-size: 0.76rem;
-  }
 
   .site-footer {
     font-size: 0.7rem;
@@ -2810,15 +2376,5 @@ a {
     transition: none;
   }
 
-  .sky-star,
-  .sky-dust-star,
-  .sky-empty,
-  .sky-inspector {
-    animation: none;
-  }
 
-  .sky-star-halo,
-  .sky-bar span {
-    transition: none;
-  }
 }
