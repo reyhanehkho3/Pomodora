@@ -1,0 +1,1479 @@
+diff --git a/app/globals.css b/app/globals.css
+index 93d58e0..7681e46 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -1960,394 +1960,6 @@ a {
+   }
+ }
+ 
+-/* Focus Constellation Atlas */
+-.sky {
+-  position: relative;
+-  overflow: hidden;
+-  border: 1px solid var(--line);
+-  border-radius: 24px;
+-  background: var(--card);
+-  box-shadow: var(--shadow);
+-}
+-
+-.sky-head {
+-  display: flex;
+-  align-items: flex-end;
+-  justify-content: space-between;
+-  gap: 16px 22px;
+-  flex-wrap: wrap;
+-  padding: 24px 26px 18px;
+-}
+-
+-.sky-head-copy {
+-  min-width: 0;
+-}
+-
+-.sky-eyebrow {
+-  margin: 0 0 5px;
+-  color: var(--accent);
+-  font-size: 0.7rem;
+-  font-weight: 700;
+-  letter-spacing: 0.13em;
+-  text-transform: uppercase;
+-}
+-
+-.sky-head h2 {
+-  margin: 0;
+-  font-size: 1.35rem;
+-  letter-spacing: -0.02em;
+-}
+-
+-.sky-lead {
+-  margin: 6px 0 0;
+-  color: var(--muted);
+-  font-size: 0.9rem;
+-}
+-
+-.sky-metrics {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 14px;
+-  flex: none;
+-  padding: 9px 16px;
+-  border: 1px solid var(--line);
+-  border-radius: 999px;
+-  background: var(--surface-1);
+-  white-space: nowrap;
+-}
+-
+-.sky-metric {
+-  display: inline-flex;
+-  align-items: baseline;
+-  gap: 6px;
+-}
+-
+-.sky-metric-value {
+-  color: var(--accent);
+-  font-size: 1.08rem;
+-  font-weight: 800;
+-  font-variant-numeric: tabular-nums;
+-  line-height: 1;
+-}
+-
+-.sky-metric-label {
+-  color: var(--muted);
+-  font-size: 0.76rem;
+-  font-weight: 600;
+-}
+-
+-.sky-metric-sep {
+-  width: 1px;
+-  height: 14px;
+-  background: var(--line);
+-}
+-
+-.sky-canvas-wrap {
+-  position: relative;
+-  overflow: hidden;
+-  border-top: 1px solid var(--line);
+-  border-bottom: 1px solid var(--line);
+-  background: var(--sky-edge);
+-}
+-
+-.sky-art {
+-  display: block;
+-  width: 100%;
+-  height: auto;
+-}
+-
+-.sky-grid circle,
+-.sky-grid line {
+-  fill: none;
+-  stroke: var(--sky-grid);
+-  stroke-width: 1;
+-}
+-
+-.sky-dust-star {
+-  fill: var(--sky-dust);
+-  animation: sky-twinkle 4.5s ease-in-out infinite alternate;
+-}
+-
+-.sky-edge {
+-  fill: none;
+-  stroke-linecap: round;
+-}
+-
+-.sky-edge.lit {
+-  stroke: var(--sky-edge-lit);
+-  stroke-width: 1.35;
+-}
+-
+-.sky-edge.ghost {
+-  stroke: var(--sky-edge-ghost);
+-  stroke-width: 1;
+-  stroke-dasharray: 4 5;
+-}
+-
+-.sky-ghost-star {
+-  fill: none;
+-  stroke: var(--sky-ghost-star);
+-  stroke-width: 1.1;
+-  stroke-dasharray: 2 2;
+-}
+-
+-.sky-constellation-label {
+-  fill: var(--sky-label);
+-  font-size: 10.5px;
+-  font-weight: 600;
+-  letter-spacing: 0.12em;
+-  text-transform: uppercase;
+-  pointer-events: none;
+-}
+-
+-.sky-star {
+-  cursor: pointer;
+-  outline: none;
+-  animation: sky-star-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+-}
+-
+-.sky-star-halo {
+-  transition: opacity 0.2s, transform 0.2s;
+-}
+-
+-.sky-star:hover .sky-star-halo,
+-.sky-star:focus-visible .sky-star-halo {
+-  opacity: 0.42;
+-}
+-
+-.sky-star:focus-visible {
+-  filter: drop-shadow(0 0 6px var(--accent));
+-}
+-
+-.sky-inspector {
+-  position: absolute;
+-  left: 16px;
+-  right: 16px;
+-  bottom: 14px;
+-  display: flex;
+-  align-items: center;
+-  justify-content: space-between;
+-  gap: 12px;
+-  padding: 11px 14px;
+-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+-  border-radius: 14px;
+-  background: color-mix(in srgb, var(--card) 92%, transparent);
+-  box-shadow: var(--shadow-md);
+-  backdrop-filter: blur(8px);
+-  animation: sky-fade-in 0.2s ease both;
+-}
+-
+-.sky-inspector-main {
+-  display: flex;
+-  align-items: center;
+-  gap: 11px;
+-  min-width: 0;
+-}
+-
+-.sky-inspector-dot {
+-  width: 10px;
+-  height: 10px;
+-  flex: none;
+-  border-radius: 50%;
+-}
+-
+-.sky-inspector-title {
+-  margin: 0;
+-  color: var(--ink);
+-  font-size: 0.9rem;
+-  font-weight: 700;
+-  white-space: nowrap;
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-}
+-
+-.sky-inspector-meta {
+-  margin: 2px 0 0;
+-  color: var(--muted);
+-  font-size: 0.78rem;
+-}
+-
+-.sky-inspector-close {
+-  display: inline-flex;
+-  align-items: center;
+-  justify-content: center;
+-  width: 28px;
+-  height: 28px;
+-  flex: none;
+-  border: 0;
+-  border-radius: 50%;
+-  background: transparent;
+-  color: var(--muted);
+-  font-size: 1.2rem;
+-  line-height: 1;
+-  cursor: pointer;
+-}
+-
+-.sky-inspector-close:hover {
+-  background: var(--surface-3);
+-  color: var(--ink);
+-}
+-
+-.sky-empty {
+-  position: absolute;
+-  inset: 0;
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  padding: 18px;
+-  animation: sky-fade-in 0.4s ease both;
+-}
+-
+-.sky-empty-card {
+-  width: min(100%, 330px);
+-  padding: 18px 22px;
+-  border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+-  border-radius: 18px;
+-  background: color-mix(in srgb, var(--card) 88%, transparent);
+-  box-shadow: var(--shadow-md);
+-  text-align: center;
+-  backdrop-filter: blur(6px);
+-}
+-
+-.sky-empty-title {
+-  margin: 0 0 5px;
+-  color: var(--ink);
+-  font-size: 1.02rem;
+-  font-weight: 700;
+-  letter-spacing: -0.01em;
+-}
+-
+-.sky-empty-copy {
+-  margin: 0 0 13px;
+-  color: var(--muted);
+-  font-size: 0.84rem;
+-  line-height: 1.45;
+-}
+-
+-.sky-empty-copy strong {
+-  color: var(--ink);
+-}
+-
+-.sky-cta {
+-  display: inline-flex;
+-  align-items: center;
+-  justify-content: center;
+-  padding: 9px 16px;
+-  border-radius: 999px;
+-  background: var(--accent);
+-  color: var(--on-accent);
+-  font-size: 0.84rem;
+-  font-weight: 700;
+-  text-decoration: none;
+-  transition: filter 0.15s;
+-}
+-
+-.sky-cta:hover {
+-  filter: brightness(0.95);
+-}
+-
+-.sky-cta:focus-visible {
+-  outline: 2px solid var(--accent);
+-  outline-offset: 3px;
+-}
+-
+-.sky-foot {
+-  display: flex;
+-  align-items: center;
+-  justify-content: space-between;
+-  gap: 12px 20px;
+-  flex-wrap: wrap;
+-  padding: 14px 26px 16px;
+-  color: var(--muted);
+-  font-size: 0.82rem;
+-}
+-
+-.sky-foot-info {
+-  display: flex;
+-  align-items: center;
+-  gap: 12px;
+-  flex-wrap: wrap;
+-}
+-
+-.sky-foot-label {
+-  margin: 0;
+-}
+-
+-.sky-foot-label strong {
+-  color: var(--ink);
+-  font-weight: 700;
+-}
+-
+-.sky-foot-sub {
+-  color: var(--muted);
+-  font-variant-numeric: tabular-nums;
+-}
+-
+-.sky-bar {
+-  width: 110px;
+-  height: 6px;
+-  border-radius: 999px;
+-  background: var(--surface-3);
+-  overflow: hidden;
+-}
+-
+-.sky-bar span {
+-  display: block;
+-  height: 100%;
+-  border-radius: 999px;
+-  background: var(--accent);
+-  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+-}
+-
+-.sky-hint {
+-  margin: 0;
+-  color: var(--muted);
+-  font-size: 0.8rem;
+-}
+-
+-.partial-badge {
+-  display: inline-block;
+-  margin-right: 7px;
+-  padding: 1px 6px;
+-  border-radius: 999px;
+-  background: var(--surface-3);
+-  color: var(--muted);
+-  font-size: 0.68rem;
+-  font-weight: 600;
+-  letter-spacing: 0.02em;
+-  text-transform: uppercase;
+-  vertical-align: middle;
+-}
+-
+-@keyframes sky-star-in {
+-  from {
+-    opacity: 0;
+-    transform: scale(0.4);
+-  }
+-  to {
+-    opacity: 1;
+-    transform: scale(1);
+-  }
+-}
+-
+-@keyframes sky-fade-in {
+-  from {
+-    opacity: 0;
+-  }
+-  to {
+-    opacity: 1;
+-  }
+-}
+-
+-@keyframes sky-twinkle {
+-  from {
+-    opacity: 0.3;
+-  }
+-  to {
+-    opacity: 0.95;
+-  }
+-}
+-
+ /* Footer */
+ .site-footer {
+   position: fixed;
+@@ -2582,61 +2194,17 @@ a {
+     border-radius: 20px;
+   }
+ 
+-  .sky-head {
+-    padding: 18px 18px 14px;
+-  }
+ 
+-  .sky-head h2 {
+-    font-size: 1.18rem;
+-  }
+ 
+-  .sky-lead {
+-    font-size: 0.84rem;
+-  }
+ 
+-  .sky-metrics {
+-    padding: 8px 13px;
+-    gap: 11px;
+-  }
+ 
+-  .sky-metric-value {
+-    font-size: 1rem;
+-  }
+ 
+-  .sky-foot {
+-    padding: 12px 18px 14px;
+-    font-size: 0.78rem;
+-  }
+ 
+-  .sky-empty {
+-    padding: 10px;
+-  }
+ 
+-  .sky-empty-card {
+-    padding: 13px 16px;
+-    border-radius: 15px;
+-  }
+ 
+-  .sky-empty-title {
+-    font-size: 0.92rem;
+-  }
+ 
+-  .sky-empty-copy {
+-    margin-bottom: 10px;
+-    font-size: 0.78rem;
+-  }
+ 
+-  .sky-cta {
+-    padding: 8px 14px;
+-    font-size: 0.8rem;
+-  }
+ 
+-  .sky-inspector {
+-    left: 10px;
+-    right: 10px;
+-    bottom: 10px;
+-    padding: 9px 12px;
+-  }
+ 
+   .task-detail {
+     margin-left: 0;
+@@ -2763,27 +2331,10 @@ a {
+     padding-bottom: 60px;
+   }
+ 
+-  .sky-empty {
+-    padding: 8px;
+-  }
+ 
+-  .sky-empty-card {
+-    padding: 10px 12px;
+-  }
+ 
+-  .sky-empty-title {
+-    font-size: 0.86rem;
+-  }
+ 
+-  .sky-empty-copy {
+-    margin-bottom: 8px;
+-    font-size: 0.74rem;
+-  }
+ 
+-  .sky-cta {
+-    padding: 7px 12px;
+-    font-size: 0.76rem;
+-  }
+ 
+   .site-footer {
+     font-size: 0.7rem;
+@@ -2810,15 +2361,36 @@ a {
+     transition: none;
+   }
+ 
+-  .sky-star,
+-  .sky-dust-star,
+-  .sky-empty,
+-  .sky-inspector {
+-    animation: none;
+-  }
+ 
+-  .sky-star-halo,
+-  .sky-bar span {
+-    transition: none;
+-  }
+ }
++
++/* Lagoon theme */
++:root, :root[data-theme] {
++  color-scheme: light;
++  --bg: #dff6ff; --card: #ffffff; --ink: #10233f; --muted: #4d6280; --line: #bfe3f2;
++  --accent: #d93d63; --accent-soft: #ffe3ea; --on-accent: #ffffff;
++  --short: #067a6d; --short-soft: #d5f7ee; --long: #5146d8; --long-soft: #e8e6ff;
++  --header-bg: rgba(255,255,255,.85);
++  --surface-1: #f3fbff; --surface-2: #e6f6fd; --surface-3: #d6effa; --surface-4: #c5e7f6;
++  --surface-dashed: #f7fcff; --border-hover: #7cc6e3; --placeholder: #64788f;
++  --error: #b3261e; --success: #067a6d; --success-soft: #d5f7ee;
++  --radius: 24px; --shadow: 0 10px 30px rgba(18,110,160,.14);
++}
++body { background: linear-gradient(180deg, #c8efff, #fff4e6) fixed; }
++.btn.primary { border-radius: 999px; box-shadow: 0 5px 0 #9e2744; }
++.btn.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #9e2744; }
++.reef { margin: 0 0 20px; text-align: center; }
++.reef-water { position: relative; height: 340px; overflow: hidden; border-radius: var(--radius); border: 5px solid #fff; box-shadow: var(--shadow); background: linear-gradient(#5fd4f4, #1673b8 70%, #125a99); }
++.reef-sand { position: absolute; inset: auto -5% -30px; height: 70px; border-radius: 50%; background: #ffdf9e; }
++.reef-fish { position: absolute; left: 0; animation: swim linear infinite; }
++.reef svg { display: block; width: 100%; }
++.reef-bubble { position: absolute; inset: 0; margin: auto; width: 130px; height: 130px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.28); border: 3px solid rgba(255,255,255,.8); }
++.reef figcaption { margin-top: 10px; color: var(--muted); }
++@keyframes swim {
++  0% { left: -12%; transform: scaleX(1); }
++  49% { left: 102%; transform: scaleX(1); }
++  50% { left: 102%; transform: scaleX(-1); }
++  99% { left: -12%; transform: scaleX(-1); }
++  100% { left: -12%; transform: scaleX(1); }
++}
++@media (prefers-reduced-motion: reduce) { .reef-fish { animation-play-state: paused; } }
+diff --git a/components/FocusConstellation.tsx b/components/FocusConstellation.tsx
+deleted file mode 100644
+index f5384ca..0000000
+--- a/components/FocusConstellation.tsx
++++ /dev/null
+@@ -1,432 +0,0 @@
+-"use client";
+-
+-import { useMemo, useState } from "react";
+-import Link from "next/link";
+-import {
+-  buildConstellation,
+-  CONSTELLATIONS,
+-  type PlacedStar,
+-} from "@/lib/constellation";
+-import { plural } from "@/lib/format";
+-import type { FocusSession } from "@/lib/sessions";
+-import type { Space, SpaceColor } from "@/lib/spaces";
+-import type { Task } from "@/lib/tasks";
+-
+-const AMBIENT_DUST = [
+-  [36, 48, 0.9],
+-  [92, 212, 1.1],
+-  [164, 40, 0.8],
+-  [214, 152, 0.9],
+-  [280, 198, 1.0],
+-  [318, 42, 0.8],
+-  [446, 36, 1.1],
+-  [486, 158, 0.8],
+-  [560, 56, 1.0],
+-  [608, 114, 0.75],
+-  [718, 46, 1.1],
+-  [726, 224, 0.9],
+-  [48, 356, 0.9],
+-  [196, 368, 1.0],
+-  [380, 366, 0.85],
+-  [496, 246, 0.9],
+-  [554, 372, 1.0],
+-  [674, 372, 0.8],
+-  [44, 152, 0.75],
+-  [258, 294, 0.85],
+-  [428, 290, 0.8],
+-  [514, 96, 0.95],
+-  [650, 296, 0.85],
+-  [734, 158, 0.8],
+-  [140, 306, 0.75],
+-  [312, 250, 0.7],
+-  [468, 210, 0.75],
+-  [592, 240, 0.7],
+-] as const;
+-
+-const STAR_COLOR_VAR: Record<SpaceColor, string> = {
+-  coral: "var(--space-coral)",
+-  teal: "var(--space-teal)",
+-  blue: "var(--space-blue)",
+-  amber: "var(--space-amber)",
+-  purple: "var(--space-purple)",
+-};
+-
+-function formatStarDate(ms: number): string {
+-  return new Date(ms).toLocaleDateString(undefined, {
+-    month: "short",
+-    day: "numeric",
+-    year: "numeric",
+-  });
+-}
+-
+-export default function FocusConstellation({
+-  sessions,
+-  tasks = [],
+-  spaces = [],
+-}: {
+-  sessions: FocusSession[];
+-  tasks?: Task[];
+-  spaces?: Space[];
+-}) {
+-  const atlas = useMemo(() => buildConstellation(sessions), [sessions]);
+-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+-
+-  const taskById = useMemo(
+-    () => new Map(tasks.map((task) => [task.id, task])),
+-    [tasks]
+-  );
+-  const spaceById = useMemo(
+-    () => new Map(spaces.map((space) => [space.id, space])),
+-    [spaces]
+-  );
+-
+-  function spaceForSession(session: FocusSession): Space | null {
+-    if (session.spaceId) {
+-      const space = spaceById.get(session.spaceId);
+-      if (space) return space;
+-    }
+-    if (session.taskId) {
+-      const task = taskById.get(session.taskId);
+-      if (task?.spaceId) return spaceById.get(task.spaceId) ?? null;
+-    }
+-    return null;
+-  }
+-
+-  function starColor(star: PlacedStar): string {
+-    const space = spaceForSession(star.session);
+-    return space ? STAR_COLOR_VAR[space.color] : "var(--sky-star-default)";
+-  }
+-
+-  const activeStar =
+-    selectedIndex !== null && atlas.stars[selectedIndex]
+-      ? atlas.stars[selectedIndex]
+-      : null;
+-
+-  const activeTask = activeStar?.session.taskId
+-    ? taskById.get(activeStar.session.taskId) ?? null
+-    : null;
+-  const activeSpace = activeStar ? spaceForSession(activeStar.session) : null;
+-
+-  const nextMilestone = atlas.nextConstellation;
+-  const progressPct = nextMilestone
+-    ? Math.round((nextMilestone.unlockedCount / nextMilestone.totalStars) * 100)
+-    : 100;
+-
+-  return (
+-    <section className="sky" aria-labelledby="sky-title">
+-      <div className="sky-head">
+-        <div className="sky-head-copy">
+-          <p className="sky-eyebrow">Focus Atlas</p>
+-          <h2 id="sky-title">Your constellation map</h2>
+-          <p className="sky-lead">
+-            {atlas.completed === 0
+-              ? "Each finished session ignites a star colored by its space."
+-              : "Every completed focus session becomes a star in your personal sky."}
+-          </p>
+-        </div>
+-        <div className="sky-metrics" aria-live="polite">
+-          <div className="sky-metric">
+-            <span className="sky-metric-value">{atlas.completed}</span>
+-            <span className="sky-metric-label">
+-              {atlas.completed === 1 ? "star" : "stars"}
+-            </span>
+-          </div>
+-          <span className="sky-metric-sep" aria-hidden="true" />
+-          <div className="sky-metric">
+-            <span className="sky-metric-value">
+-              {atlas.unlockedConstellations}/{CONSTELLATIONS.length}
+-            </span>
+-            <span className="sky-metric-label">chart</span>
+-          </div>
+-        </div>
+-      </div>
+-
+-      <div className="sky-canvas-wrap">
+-        <svg
+-          viewBox="0 0 760 400"
+-          role="img"
+-          aria-labelledby="sky-svg-title sky-svg-desc"
+-          className="sky-art"
+-          onClick={(event) => {
+-            if (event.target === event.currentTarget) setSelectedIndex(null);
+-          }}
+-        >
+-          <title id="sky-svg-title">Focus constellation atlas</title>
+-          <desc id="sky-svg-desc">
+-            {atlas.completed === 0
+-              ? "An unmapped celestial chart waiting for your first focus session."
+-              : `A constellation map containing ${plural(atlas.completed, "star")} across ${atlas.unlockedConstellations} completed constellations.`}
+-          </desc>
+-          <defs>
+-            <radialGradient id="sky-bg" cx="50%" cy="48%" r="72%">
+-              <stop offset="0%" stopColor="var(--sky-center)" />
+-              <stop offset="100%" stopColor="var(--sky-edge)" />
+-            </radialGradient>
+-            <radialGradient id="sky-nebula-a" cx="50%" cy="50%" r="50%">
+-              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
+-              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+-            </radialGradient>
+-            <radialGradient id="sky-nebula-b" cx="50%" cy="50%" r="50%">
+-              <stop offset="0%" stopColor="var(--long)" stopOpacity="0.14" />
+-              <stop offset="100%" stopColor="var(--long)" stopOpacity="0" />
+-            </radialGradient>
+-            <radialGradient id="sky-nebula-c" cx="50%" cy="50%" r="50%">
+-              <stop offset="0%" stopColor="var(--short)" stopOpacity="0.12" />
+-              <stop offset="100%" stopColor="var(--short)" stopOpacity="0" />
+-            </radialGradient>
+-            <filter id="sky-glow" x="-80%" y="-80%" width="260%" height="260%">
+-              <feGaussianBlur stdDeviation="3.2" result="blur" />
+-              <feMerge>
+-                <feMergeNode in="blur" />
+-                <feMergeNode in="SourceGraphic" />
+-              </feMerge>
+-            </filter>
+-          </defs>
+-
+-          <rect
+-            width="760"
+-            height="400"
+-            fill="url(#sky-bg)"
+-            onClick={() => setSelectedIndex(null)}
+-          />
+-
+-          {/* Subtle astrolabe grid arcs */}
+-          <g className="sky-grid" aria-hidden="true">
+-            <circle cx="380" cy="200" r="140" />
+-            <circle cx="380" cy="200" r="245" />
+-            <circle cx="380" cy="200" r="345" />
+-            <line x1="0" y1="200" x2="760" y2="200" />
+-            <line x1="380" y1="0" x2="380" y2="400" />
+-          </g>
+-
+-          {/* Soft nebula washes */}
+-          <g className="sky-nebula" aria-hidden="true">
+-            <ellipse cx="205" cy="235" rx="180" ry="120" fill="url(#sky-nebula-a)" />
+-            <ellipse cx="420" cy="145" rx="200" ry="110" fill="url(#sky-nebula-b)" />
+-            <ellipse cx="590" cy="260" rx="170" ry="110" fill="url(#sky-nebula-c)" />
+-          </g>
+-
+-          {/* Ambient background dust stars */}
+-          <g className="sky-dust" aria-hidden="true">
+-            {AMBIENT_DUST.map(([cx, cy, r], i) => (
+-              <circle
+-                key={i}
+-                cx={cx}
+-                cy={cy}
+-                r={r}
+-                className="sky-dust-star"
+-                style={{ animationDelay: `${(i * 370) % 4500}ms` }}
+-              />
+-            ))}
+-          </g>
+-
+-          {/* Constellation lines (ghost & lit) */}
+-          {atlas.constellations.map((c) => {
+-            const showGhosts =
+-              c.unlockedCount > 0 ||
+-              (atlas.completed === 0 && c.id === "spark");
+-            return (
+-              <g key={c.id} className={c.complete ? "sky-constellation complete" : "sky-constellation"}>
+-                {c.lines.map((line, idx) =>
+-                  line.lit ? (
+-                    <line
+-                      key={idx}
+-                      x1={line.x1}
+-                      y1={line.y1}
+-                      x2={line.x2}
+-                      y2={line.y2}
+-                      className="sky-edge lit"
+-                    />
+-                  ) : showGhosts ? (
+-                    <line
+-                      key={idx}
+-                      x1={line.x1}
+-                      y1={line.y1}
+-                      x2={line.x2}
+-                      y2={line.y2}
+-                      className="sky-edge ghost"
+-                    />
+-                  ) : null
+-                )}
+-                {showGhosts
+-                  ? c.ghostStars.map((g, idx) => (
+-                      <circle
+-                        key={`ghost-${idx}`}
+-                        cx={g.x}
+-                        cy={g.y}
+-                        r={3.2}
+-                        className="sky-ghost-star"
+-                      />
+-                    ))
+-                  : null}
+-                {c.complete ? (
+-                  <text
+-                    x={
+-                      c.stars.reduce((sum, [x]) => sum + x, 0) / c.stars.length
+-                    }
+-                    y={Math.max(...c.stars.map(([, y]) => y)) + 20}
+-                    textAnchor="middle"
+-                    className="sky-constellation-label"
+-                  >
+-                    {c.name}
+-                  </text>
+-                ) : null}
+-              </g>
+-            );
+-          })}
+-
+-          {/* Lit session stars */}
+-          {atlas.stars.map((star) => {
+-            const color = starColor(star);
+-            const isSelected = selectedIndex === star.index;
+-            const task = star.session.taskId
+-              ? taskById.get(star.session.taskId)
+-              : undefined;
+-            const space = spaceForSession(star.session);
+-            const delay = Math.min(star.index * 35, 500);
+-            const label = [
+-              star.constellationName,
+-              `${star.session.minutes} min`,
+-              task ? task.title : null,
+-              space ? space.name : null,
+-              formatStarDate(star.session.completedAt),
+-            ]
+-              .filter(Boolean)
+-              .join(" · ");
+-
+-            return (
+-              <g
+-                key={star.session.id}
+-                transform={`translate(${star.x} ${star.y})`}
+-                className={isSelected ? "sky-star selected" : "sky-star"}
+-                style={{ animationDelay: `${delay}ms` }}
+-                role="button"
+-                tabIndex={0}
+-                aria-label={label}
+-                aria-pressed={isSelected}
+-                onClick={(event) => {
+-                  event.stopPropagation();
+-                  setSelectedIndex((current) =>
+-                    current === star.index ? null : star.index
+-                  );
+-                }}
+-                onKeyDown={(event) => {
+-                  if (event.key === "Enter" || event.key === " ") {
+-                    event.preventDefault();
+-                    setSelectedIndex((current) =>
+-                      current === star.index ? null : star.index
+-                    );
+-                  }
+-                }}
+-              >
+-                <circle r={Math.max(12, star.size * 2.6)} fill="transparent" />
+-                <circle
+-                  r={star.size * (isSelected ? 2.5 : 1.9)}
+-                  fill={color}
+-                  opacity={isSelected ? 0.34 : 0.18}
+-                  className="sky-star-halo"
+-                />
+-                {isSelected ? (
+-                  <circle
+-                    r={star.size + 4.5}
+-                    fill="none"
+-                    stroke={color}
+-                    strokeWidth="1.4"
+-                    opacity="0.85"
+-                  />
+-                ) : null}
+-                <circle
+-                  r={star.size}
+-                  fill={color}
+-                  filter="url(#sky-glow)"
+-                />
+-                <circle r={star.size * 0.42} fill="var(--sky-star-core)" />
+-              </g>
+-            );
+-          })}
+-        </svg>
+-
+-        {atlas.completed === 0 ? (
+-          <div className="sky-empty">
+-            <div className="sky-empty-card">
+-              <p className="sky-empty-title">Chart your first star</p>
+-              <p className="sky-empty-copy">
+-                Finish one 25-minute focus session to ignite{" "}
+-                <strong>The Spark</strong>.
+-              </p>
+-              <Link href="/" className="sky-cta">
+-                Start focusing
+-              </Link>
+-            </div>
+-          </div>
+-        ) : activeStar ? (
+-          <div className="sky-inspector" role="status" aria-live="polite">
+-            <div className="sky-inspector-main">
+-              <span
+-                className="sky-inspector-dot"
+-                style={{ background: starColor(activeStar) }}
+-                aria-hidden="true"
+-              />
+-              <div>
+-                <p className="sky-inspector-title">
+-                  {activeTask ? activeTask.title : "Focus session"}
+-                </p>
+-                <p className="sky-inspector-meta">
+-                  {activeStar.constellationName} · {activeStar.session.minutes} min
+-                  {activeSpace ? ` · ${activeSpace.name}` : ""} ·{" "}
+-                  {formatStarDate(activeStar.session.completedAt)}
+-                </p>
+-              </div>
+-            </div>
+-            <button
+-              type="button"
+-              className="sky-inspector-close"
+-              onClick={() => setSelectedIndex(null)}
+-              aria-label="Dismiss star details"
+-            >
+-              ×
+-            </button>
+-          </div>
+-        ) : null}
+-      </div>
+-
+-      <div className="sky-foot">
+-        <div className="sky-foot-info">
+-          {nextMilestone ? (
+-            <>
+-              <p className="sky-foot-label">
+-                Next: <strong>{nextMilestone.name}</strong>{" "}
+-                <span className="sky-foot-sub">
+-                  ({nextMilestone.unlockedCount}/{nextMilestone.totalStars} stars)
+-                </span>
+-              </p>
+-              <div
+-                className="sky-bar"
+-                role="progressbar"
+-                aria-valuenow={nextMilestone.unlockedCount}
+-                aria-valuemin={0}
+-                aria-valuemax={nextMilestone.totalStars}
+-                aria-label={`${nextMilestone.name} progress`}
+-              >
+-                <span style={{ width: `${progressPct}%` }} />
+-              </div>
+-            </>
+-          ) : (
+-            <p className="sky-foot-label">
+-              All {CONSTELLATIONS.length} constellations complete ·{" "}
+-              <strong>{plural(atlas.deepFieldCount, "deep-field star")}</strong>{" "}
+-              charted beyond
+-            </p>
+-          )}
+-        </div>
+-        <p className="sky-hint">
+-          {atlas.completed === 0
+-            ? "Unmapped sky ready for your first session"
+-            : nextMilestone
+-              ? `${plural(atlas.starsToNext, "more session")} to complete ${nextMilestone.name} · Click any star to inspect`
+-              : "Click any star to inspect your focus history"}
+-        </p>
+-      </div>
+-    </section>
+-  );
+-}
+diff --git a/components/ProgressView.tsx b/components/ProgressView.tsx
+index 2857f27..5f71dab 100644
+--- a/components/ProgressView.tsx
++++ b/components/ProgressView.tsx
+@@ -26,7 +26,7 @@ import {
+   type Space,
+ } from "@/lib/spaces";
+ import { useAuth } from "./AuthContext";
+-import FocusConstellation from "./FocusConstellation";
++import Reef from "./Reef";
+ 
+ type DayBucket = {
+   key: string;
+@@ -596,11 +596,7 @@ export default function ProgressView() {
+         </div>
+       </div>
+ 
+-      <FocusConstellation
+-        sessions={sessions ?? []}
+-        tasks={tasks}
+-        spaces={spaces}
+-      />
++      <Reef />
+ 
+       <div className="card">
+         <div className="chart-head">
+diff --git a/components/Reef.tsx b/components/Reef.tsx
+new file mode 100644
+index 0000000..7c000ae
+--- /dev/null
++++ b/components/Reef.tsx
+@@ -0,0 +1,100 @@
++"use client";
++
++import { useEffect, useState } from "react";
++import { fetchRemoteSessions, loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
++import { fetchRemoteSpaces, loadSpaces, type Space } from "@/lib/spaces";
++import { plural } from "@/lib/format";
++import { useAuth } from "./AuthContext";
++
++function Fish({ color }: { color: string }) {
++  return (
++    <svg viewBox="0 0 60 36" aria-hidden="true">
++      <path d="M16 18 2 5v26Z" fill={color} />
++      <ellipse cx="34" cy="18" rx="23" ry="15" fill={color} />
++      <path d="M28 5q8 13 0 26" stroke="#fff" strokeWidth="5" fill="none" opacity=".6" />
++      <circle cx="46" cy="14" r="4" fill="#fff" />
++      <circle cx="47" cy="14" r="2" fill="#10233f" />
++    </svg>
++  );
++}
++
++/** growing: 0 to 1 while a focus session runs, otherwise null. */
++export default function Reef({ growing = null }: { growing?: number | null }) {
++  const { ready, user } = useAuth();
++  const [sessions, setSessions] = useState<FocusSession[]>([]);
++  const [spaces, setSpaces] = useState<Space[]>([]);
++
++  useEffect(() => {
++    if (!ready) return;
++    let live = true;
++    const update = () => {
++      if (!user) {
++        setSessions(loadSessions());
++        setSpaces(loadSpaces());
++        return;
++      }
++      Promise.all([fetchRemoteSessions(), fetchRemoteSpaces()])
++        .then(([a, b]) => {
++          if (live) {
++            setSessions(a);
++            setSpaces(b);
++          }
++        })
++        .catch(() => {});
++    };
++    update();
++    window.addEventListener(SESSIONS_EVENT, update);
++    return () => {
++      live = false;
++      window.removeEventListener(SESSIONS_EVENT, update);
++    };
++  }, [ready, user]);
++
++  const done = sessions
++    .filter((s) => s.completed !== false)
++    .sort((a, b) => a.completedAt - b.completedAt);
++  const color = (s: FocusSession) => {
++    const space = spaces.find((x) => x.id === s.spaceId);
++    return space ? `var(--space-${space.color})` : "#ffc233";
++  };
++  const first = Math.max(0, done.length - 40);
++
++  return (
++    <figure className="reef">
++      <div className="reef-water">
++        {done.slice(first).map((s, i) => {
++          const n = first + i;
++          return (
++            <span
++              key={s.id}
++              className="reef-fish"
++              style={{
++                top: `${8 + ((n * 37) % 68)}%`,
++                width: 34 + Math.min(s.minutes, 50) / 2,
++                animationDuration: `${18 + ((n * 7) % 17)}s`,
++                animationDelay: `-${(n * 11) % 31}s`,
++              }}
++            >
++              <Fish color={color(s)} />
++            </span>
++          );
++        })}
++        {growing !== null ? (
++          <div className="reef-bubble">
++            <div style={{ width: `${30 + growing * 60}%` }}>
++              <Fish color="#ff7a59" />
++            </div>
++          </div>
++        ) : null}
++        <div className="reef-sand" aria-hidden="true" />
++      </div>
++      <figcaption>
++        {growing !== null
++          ? "A new fish is growing. Finish the session to set it free."
++          : done.length
++            ? `${plural(done.length, "session")} finished. Your reef is alive with your work.`
++            : "Your reef is quiet. Finish a session to add your first fish."}
++      </figcaption>
++    </figure>
++  );
++}
+diff --git a/components/Timer.tsx b/components/Timer.tsx
+index 1a8450b..be53699 100644
+--- a/components/Timer.tsx
++++ b/components/Timer.tsx
+@@ -22,6 +22,7 @@ import {
+ } from "@/lib/spaces";
+ import { formatClock, plural } from "@/lib/format";
+ import { useAuth } from "./AuthContext";
++import Reef from "./Reef";
+ 
+ type Mode = "focus" | "short" | "long";
+ 
+@@ -535,6 +536,7 @@ export default function Timer() {
+   return (
+     <div className="focus-layout">
+       <div className="focus-main">
++        <Reef growing={state.mode === "focus" && !atStart ? progress : null} />
+         <div className="timer" data-mode={state.mode}>
+         <div className="mode-tabs" role="tablist" aria-label="Timer mode">
+           {MODES.map((mode) => (
+diff --git a/lib/constellation.ts b/lib/constellation.ts
+deleted file mode 100644
+index 1a54255..0000000
+--- a/lib/constellation.ts
++++ /dev/null
+@@ -1,347 +0,0 @@
+-import type { FocusSession } from "./sessions";
+-
+-export type StarPoint = readonly [number, number];
+-export type StarEdge = readonly [number, number];
+-
+-export type ConstellationDefinition = {
+-  id: string;
+-  name: string;
+-  subtitle: string;
+-  stars: readonly StarPoint[];
+-  edges: readonly StarEdge[];
+-};
+-
+-export const CONSTELLATIONS: readonly ConstellationDefinition[] = [
+-  {
+-    id: "spark",
+-    name: "The Spark",
+-    subtitle: "Your first triangle of focus",
+-    stars: [
+-      [154, 248],
+-      [206, 206],
+-      [234, 266],
+-    ],
+-    edges: [
+-      [0, 1],
+-      [1, 2],
+-      [2, 0],
+-    ],
+-  },
+-  {
+-    id: "compass",
+-    name: "The Compass",
+-    subtitle: "Finding your daily direction",
+-    stars: [
+-      [380, 134],
+-      [428, 198],
+-      [380, 262],
+-      [332, 198],
+-      [380, 198],
+-    ],
+-    edges: [
+-      [0, 1],
+-      [1, 2],
+-      [2, 3],
+-      [3, 0],
+-      [0, 4],
+-      [4, 2],
+-      [3, 4],
+-      [4, 1],
+-    ],
+-  },
+-  {
+-    id: "hourglass",
+-    name: "The Hourglass",
+-    subtitle: "Turning minutes into momentum",
+-    stars: [
+-      [536, 178],
+-      [608, 178],
+-      [572, 232],
+-      [536, 286],
+-      [608, 286],
+-      [572, 205],
+-    ],
+-    edges: [
+-      [0, 1],
+-      [0, 5],
+-      [1, 5],
+-      [5, 2],
+-      [2, 3],
+-      [2, 4],
+-      [3, 4],
+-    ],
+-  },
+-  {
+-    id: "lantern",
+-    name: "The Lantern",
+-    subtitle: "Steady light through deep work",
+-    stars: [
+-      [118, 92],
+-      [154, 118],
+-      [118, 166],
+-      [82, 118],
+-      [118, 66],
+-      [142, 148],
+-      [94, 148],
+-    ],
+-    edges: [
+-      [4, 0],
+-      [0, 1],
+-      [1, 5],
+-      [5, 2],
+-      [2, 6],
+-      [6, 3],
+-      [3, 0],
+-    ],
+-  },
+-  {
+-    id: "crown",
+-    name: "The Crown",
+-    subtitle: "Earned through consistent streaks",
+-    stars: [
+-      [246, 120],
+-      [278, 76],
+-      [314, 108],
+-      [352, 60],
+-      [390, 108],
+-      [426, 76],
+-      [458, 120],
+-      [352, 116],
+-    ],
+-    edges: [
+-      [0, 1],
+-      [1, 2],
+-      [2, 3],
+-      [3, 4],
+-      [4, 5],
+-      [5, 6],
+-      [0, 7],
+-      [7, 6],
+-    ],
+-  },
+-  {
+-    id: "astrolabe",
+-    name: "The Astrolabe",
+-    subtitle: "Mastering your rhythm and craft",
+-    stars: [
+-      [660, 82],
+-      [694, 102],
+-      [708, 142],
+-      [694, 182],
+-      [660, 202],
+-      [626, 182],
+-      [612, 142],
+-      [626, 102],
+-      [660, 142],
+-      [648, 256],
+-    ],
+-    edges: [
+-      [0, 1],
+-      [1, 2],
+-      [2, 3],
+-      [3, 4],
+-      [4, 5],
+-      [5, 6],
+-      [6, 7],
+-      [7, 0],
+-      [0, 8],
+-      [8, 4],
+-      [6, 8],
+-      [8, 2],
+-      [4, 9],
+-    ],
+-  },
+-  {
+-    id: "horizon",
+-    name: "The Horizon",
+-    subtitle: "A vast sky shaped by persistence",
+-    stars: [
+-      [70, 294],
+-      [112, 326],
+-      [172, 316],
+-      [230, 342],
+-      [294, 320],
+-      [344, 344],
+-      [410, 336],
+-      [464, 318],
+-      [522, 344],
+-      [584, 332],
+-      [640, 318],
+-      [694, 338],
+-      [720, 290],
+-      [294, 272],
+-      [464, 266],
+-    ],
+-    edges: [
+-      [0, 1],
+-      [1, 2],
+-      [2, 3],
+-      [3, 4],
+-      [4, 5],
+-      [5, 6],
+-      [6, 7],
+-      [7, 8],
+-      [8, 9],
+-      [9, 10],
+-      [10, 11],
+-      [11, 12],
+-      [2, 13],
+-      [13, 4],
+-      [7, 14],
+-      [14, 10],
+-    ],
+-  },
+-];
+-
+-export const TOTAL_CONSTELLATION_STARS = CONSTELLATIONS.reduce(
+-  (sum, item) => sum + item.stars.length,
+-  0
+-);
+-
+-export type PlacedStar = {
+-  index: number;
+-  x: number;
+-  y: number;
+-  constellationId: string | null;
+-  constellationName: string;
+-  session: FocusSession;
+-  size: number;
+-};
+-
+-export type PlacedConstellation = ConstellationDefinition & {
+-  unlockedCount: number;
+-  totalStars: number;
+-  complete: boolean;
+-  startIndex: number;
+-  lines: Array<{
+-    x1: number;
+-    y1: number;
+-    x2: number;
+-    y2: number;
+-    lit: boolean;
+-  }>;
+-  ghostStars: Array<{ x: number; y: number }>;
+-};
+-
+-export type ConstellationState = {
+-  completed: number;
+-  stars: PlacedStar[];
+-  constellations: PlacedConstellation[];
+-  unlockedConstellations: number;
+-  activeConstellation: PlacedConstellation | null;
+-  nextConstellation: PlacedConstellation | null;
+-  starsToNext: number;
+-  isCompleteAtlas: boolean;
+-  deepFieldCount: number;
+-};
+-
+-function pseudoRandom(seed: number): number {
+-  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+-  return x - Math.floor(x);
+-}
+-
+-function deepFieldPosition(extraIndex: number): StarPoint {
+-  const x = 42 + pseudoRandom(extraIndex * 3 + 11) * 676;
+-  const y = 34 + pseudoRandom(extraIndex * 5 + 29) * 332;
+-  return [Math.round(x), Math.round(y)];
+-}
+-
+-export function buildConstellation(
+-  sessions: ReadonlyArray<FocusSession>
+-): ConstellationState {
+-  const completedSessions = [...sessions]
+-    .filter((session) => session.completed !== false)
+-    .sort((a, b) => a.completedAt - b.completedAt);
+-
+-  const completed = completedSessions.length;
+-  const stars: PlacedStar[] = [];
+-  const constellations: PlacedConstellation[] = [];
+-
+-  let cursor = 0;
+-  for (const def of CONSTELLATIONS) {
+-    const startIndex = cursor;
+-    const totalStars = def.stars.length;
+-    const unlockedCount = Math.max(
+-      0,
+-      Math.min(totalStars, completed - startIndex)
+-    );
+-    const complete = unlockedCount >= totalStars;
+-
+-    for (let i = 0; i < unlockedCount; i += 1) {
+-      const [x, y] = def.stars[i];
+-      const session = completedSessions[startIndex + i];
+-      stars.push({
+-        index: startIndex + i,
+-        x,
+-        y,
+-        constellationId: def.id,
+-        constellationName: def.name,
+-        session,
+-        size: Math.max(3.6, Math.min(6.2, 3.6 + (session.minutes / 25) * 1.4)),
+-      });
+-    }
+-
+-    const lines = def.edges.map(([a, b]) => ({
+-      x1: def.stars[a][0],
+-      y1: def.stars[a][1],
+-      x2: def.stars[b][0],
+-      y2: def.stars[b][1],
+-      lit: a < unlockedCount && b < unlockedCount,
+-    }));
+-
+-    const ghostStars = def.stars
+-      .slice(unlockedCount)
+-      .map(([x, y]) => ({ x, y }));
+-
+-    constellations.push({
+-      ...def,
+-      unlockedCount,
+-      totalStars,
+-      complete,
+-      startIndex,
+-      lines,
+-      ghostStars,
+-    });
+-
+-    cursor += totalStars;
+-  }
+-
+-  let deepFieldCount = 0;
+-  for (let i = cursor; i < completed; i += 1) {
+-    const [x, y] = deepFieldPosition(deepFieldCount);
+-    const session = completedSessions[i];
+-    stars.push({
+-      index: i,
+-      x,
+-      y,
+-      constellationId: null,
+-      constellationName: "Deep field",
+-      session,
+-      size: 3.1 + (deepFieldCount % 3) * 0.45,
+-    });
+-    deepFieldCount += 1;
+-  }
+-
+-  const unlockedConstellations = constellations.filter((c) => c.complete).length;
+-  const activeConstellation =
+-    constellations.find((c) => c.unlockedCount > 0 && !c.complete) ??
+-    (completed === 0 ? constellations[0] : null);
+-  const nextConstellation =
+-    constellations.find((c) => !c.complete) ?? null;
+-  const isCompleteAtlas = nextConstellation === null;
+-  const starsToNext = nextConstellation
+-    ? nextConstellation.totalStars - nextConstellation.unlockedCount
+-    : 0;
+-
+-  return {
+-    completed,
+-    stars,
+-    constellations,
+-    unlockedConstellations,
+-    activeConstellation,
+-    nextConstellation,
+-    starsToNext,
+-    isCompleteAtlas,
+-    deepFieldCount,
+-  };
+-}
