@@ -169,7 +169,7 @@ export default function Timer() {
               : DURATIONS[mode];
           setState({
             mode,
-            secondsLeft: left,
+            secondsLeft: left > 0 ? left : DURATIONS[mode],
             running: false,
             endAt: null,
             cycle,
@@ -229,13 +229,17 @@ export default function Timer() {
       }
     };
 
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === "pomodoro.tasks.v1") update();
+    };
+
     update();
     window.addEventListener(TASKS_EVENT, update);
-    window.addEventListener("storage", update);
+    window.addEventListener("storage", onStorage);
     return () => {
       cancelled = true;
       window.removeEventListener(TASKS_EVENT, update);
-      window.removeEventListener("storage", update);
+      window.removeEventListener("storage", onStorage);
     };
   }, [authReady, user]);
 
@@ -268,13 +272,17 @@ export default function Timer() {
       }
     };
 
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === "pomodoro.spaces.v1") update();
+    };
+
     update();
     window.addEventListener(SPACES_EVENT, update);
-    window.addEventListener("storage", update);
+    window.addEventListener("storage", onStorage);
     return () => {
       cancelled = true;
       window.removeEventListener(SPACES_EVENT, update);
-      window.removeEventListener("storage", update);
+      window.removeEventListener("storage", onStorage);
     };
   }, [authReady, user]);
 
@@ -403,7 +411,7 @@ export default function Timer() {
     if (elapsedSeconds > 0) {
       recordFocus(minutes, loggedIn, state.taskId, state.spaceId, false);
       setMessage(
-        `Saved ${plural(minutes, "minute")} of focus. Finish a full session to grow your garden.`
+        `Saved ${plural(minutes, "minute")} of focus. Finish a full session to chart a new star.`
       );
     } else {
       setMessage("");

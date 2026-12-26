@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ensureSchema, getPool, isDbConfigured } from "@/lib/db";
 import { getCurrentUser } from "@/lib/server-auth";
-import { jsonError, readJson } from "@/lib/api";
+import { isUniqueViolation, jsonError, readJson } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -122,6 +122,9 @@ export async function POST(request: Request) {
 
     return Response.json({ space: mapSpace(rows[0]) }, { status: 201 });
   } catch (error) {
+    if (isUniqueViolation(error)) {
+      return jsonError("You already have a space with that name.", 400);
+    }
     console.error("Failed to create space:", error);
     return jsonError("Could not add your space.", 500);
   }
@@ -171,6 +174,9 @@ export async function PATCH(request: Request) {
 
     return Response.json({ space: mapSpace(rows[0]) });
   } catch (error) {
+    if (isUniqueViolation(error)) {
+      return jsonError("You already have a space with that name.", 400);
+    }
     console.error("Failed to rename space:", error);
     return jsonError("Could not rename your space.", 500);
   }

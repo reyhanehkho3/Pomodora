@@ -26,7 +26,7 @@ import {
   type Space,
 } from "@/lib/spaces";
 import { useAuth } from "./AuthContext";
-import FocusGarden from "./FocusGarden";
+import FocusConstellation from "./FocusConstellation";
 
 type DayBucket = {
   key: string;
@@ -269,17 +269,28 @@ export default function ProgressView() {
       }
     };
 
+    const onStorage = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        event.key === "pomodoro.sessions.v1" ||
+        event.key === "pomodoro.tasks.v1" ||
+        event.key === "pomodoro.spaces.v1"
+      ) {
+        update();
+      }
+    };
+
     update();
     window.addEventListener(SESSIONS_EVENT, update);
     window.addEventListener(TASKS_EVENT, update);
     window.addEventListener(SPACES_EVENT, update);
-    window.addEventListener("storage", update);
+    window.addEventListener("storage", onStorage);
     return () => {
       cancelled = true;
       window.removeEventListener(SESSIONS_EVENT, update);
       window.removeEventListener(TASKS_EVENT, update);
       window.removeEventListener(SPACES_EVENT, update);
-      window.removeEventListener("storage", update);
+      window.removeEventListener("storage", onStorage);
     };
   }, [ready, user, reloadKey]);
 
@@ -290,27 +301,36 @@ export default function ProgressView() {
     const todayKey = dayKey(today.getTime());
     const byDay = new Map<string, { sessions: number; minutes: number }>();
     const byMonth = new Map<string, { sessions: number; minutes: number }>();
+    const completedDayKeys = new Set<string>();
+    let totalCount = 0;
     let totalMinutes = 0;
     let todaySessions = 0;
     let todayMinutes = 0;
 
     for (const s of sessions) {
+      const isComplete = s.completed !== false;
       const date = new Date(s.completedAt);
       const key = dayKey(date.getTime());
       const bucket = byDay.get(key) ?? { sessions: 0, minutes: 0 };
-      bucket.sessions += 1;
+      if (isComplete) {
+        bucket.sessions += 1;
+        completedDayKeys.add(key);
+        totalCount += 1;
+      }
       bucket.minutes += s.minutes;
       byDay.set(key, bucket);
 
       const mKey = monthKey(date.getFullYear(), date.getMonth());
       const mBucket = byMonth.get(mKey) ?? { sessions: 0, minutes: 0 };
-      mBucket.sessions += 1;
+      if (isComplete) {
+        mBucket.sessions += 1;
+      }
       mBucket.minutes += s.minutes;
       byMonth.set(mKey, mBucket);
 
       totalMinutes += s.minutes;
       if (key === todayKey) {
-        todaySessions += 1;
+        if (isComplete) todaySessions += 1;
         todayMinutes += s.minutes;
       }
     }
@@ -396,11 +416,11 @@ export default function ProgressView() {
       .slice(0, 12);
 
     return {
-      totalCount: sessions.length,
+      totalCount,
       totalMinutes,
       todaySessions,
       todayMinutes,
-      streak: computeStreak(new Set(byDay.keys())),
+      streak: computeStreak(completedDayKeys),
       charts: {
         week: makeChart(week),
         month: makeChart(month),
@@ -576,7 +596,11 @@ export default function ProgressView() {
         </div>
       </div>
 
-      <FocusGarden sessions={sessions ?? []} />
+      <FocusConstellation
+        sessions={sessions ?? []}
+        tasks={tasks}
+        spaces={spaces}
+      />
 
       <div className="card">
         <div className="chart-head">
@@ -723,6 +747,9 @@ export default function ProgressView() {
           <ul className="progress-task-list">
             {tasks.map((task) => {
               const taskSessions = sessionsByTask.get(task.id) ?? [];
+              const completedCount = taskSessions.filter(
+                (session) => session.completed !== false
+              ).length;
               const totalMinutes = taskSessions.reduce(
                 (sum, session) => sum + session.minutes,
                 0
@@ -759,7 +786,7 @@ export default function ProgressView() {
                       <span className="space-badge muted">No space</span>
                     )}
                     <span className="progress-task-summary">
-                      {plural(taskSessions.length, "pomodoro")} ·{" "}
+                      {plural(completedCount, "pomodoro")} ·{" "}
                       {formatDuration(totalMinutes)}
                     </span>
                     <button
@@ -804,6 +831,9 @@ export default function ProgressView() {
                                   </span>
                                 )}
                                 <span className="task-session-min">
+                                  {session.completed === false ? (
+                                    <span className="partial-badge">Partial</span>
+                                  ) : null}
                                   {session.minutes} min
                                 </span>
                               </li>
@@ -880,7 +910,12 @@ export default function ProgressView() {
                       {formatSessionTime(s.completedAt)}
                     </span>
                   </div>
-                  <span className="recent-min">{s.minutes} min</span>
+                  <span className="recent-min">
+                    {s.completed === false ? (
+                      <span className="partial-badge">Partial</span>
+                    ) : null}
+                    {s.minutes} min
+                  </span>
                 </li>
               );
             })}
