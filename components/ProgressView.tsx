@@ -26,7 +26,6 @@ import {
   type Space,
 } from "@/lib/spaces";
 import { useAuth } from "./AuthContext";
-import RoseWindow from "./RoseWindow";
 
 type DayBucket = {
   key: string;
@@ -578,11 +577,6 @@ export default function ProgressView() {
     <div className="progress">
       {syncNote}
 
-      <RoseWindow
-        sessions={sessions ?? []}
-        tasks={tasks}
-        spaces={spaces}
-      />
 
       <div className="stats">
         <div className="stat">

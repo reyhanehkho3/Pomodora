@@ -1,0 +1,790 @@
+diff --git a/app/globals.css b/app/globals.css
+index dcd5b67..485fb38 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -1,104 +1,57 @@
++@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap");
++/* Palette: warm sage, clay and oat. Calm and natural, no blue or purple. */
+ :root {
+-  color-scheme: dark;
+-  --bg: #171210;
+-  --card: #211a17;
+-  --ink: #f5eee9;
+-  --muted: #b0a299;
+-  --line: #3a2f2a;
+-  --accent: #f27962;
+-  --accent-soft: #3a211c;
+-  --short: #55c8b8;
+-  --short-soft: #18342f;
+-  --long: #8fa5ff;
+-  --long-soft: #222c4e;
+-  --space-coral: #f27962;
+-  --space-teal: #55c8b8;
+-  --space-blue: #8fa5ff;
+-  --space-amber: #f2b866;
+-  --space-purple: #c49bff;
+-  --sky-center: #211a26;
+-  --sky-edge: #130f14;
+-  --sky-grid: rgba(245, 238, 233, 0.06);
+-  --sky-dust: rgba(255, 244, 224, 0.65);
+-  --sky-edge-lit: rgba(245, 238, 233, 0.48);
+-  --sky-edge-ghost: rgba(245, 238, 233, 0.14);
+-  --sky-ghost-star: rgba(245, 238, 233, 0.24);
+-  --sky-star-default: #f6d7a8;
+-  --sky-star-core: #fff9ee;
+-  --sky-label: rgba(245, 238, 233, 0.62);
+-  --on-accent: #24120e;
+-  --header-bg: rgba(23, 18, 16, 0.86);
+-  --surface-1: #1a1513;
+-  --surface-2: #2a211d;
+-  --surface-3: #332823;
+-  --surface-4: #3d302a;
+-  --surface-dashed: #1c1614;
+-  --border-hover: #594940;
+-  --placeholder: #8f8178;
+-  --error: #ffb3a6;
+-  --success: #7ad6c3;
+-  --success-soft: #1b3833;
+-  --overlay: rgba(0, 0, 0, 0.58);
+-  --tooltip-bg: #0d0a09;
+-  --tooltip-ink: #ffffff;
+-  --tooltip-muted: rgba(255, 255, 255, 0.72);
+-  --tooltip-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+-  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.4);
+-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+-  --radius: 18px;
+-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
+-}
+-
+-:root[data-theme="light"] {
+   color-scheme: light;
+-  --bg: #faf6f1;
+-  --card: #ffffff;
+-  --ink: #2a2320;
+-  --muted: #7c716a;
+-  --line: #ece3da;
+-  --accent: #e2553f;
+-  --accent-soft: #fce9e4;
+-  --short: #2b9a8b;
+-  --short-soft: #e2f4f1;
+-  --long: #4768d8;
+-  --long-soft: #e7ecfc;
+-  --space-coral: #d9523d;
+-  --space-teal: #1e8d80;
+-  --space-blue: #4768d8;
+-  --space-amber: #b2771a;
+-  --space-purple: #7b4fd6;
+-  --sky-center: #fdfaf4;
+-  --sky-edge: #efe6d9;
+-  --sky-grid: rgba(42, 35, 32, 0.08);
+-  --sky-dust: rgba(124, 102, 82, 0.4);
+-  --sky-edge-lit: rgba(42, 35, 32, 0.42);
+-  --sky-edge-ghost: rgba(42, 35, 32, 0.16);
+-  --sky-ghost-star: rgba(42, 35, 32, 0.24);
+-  --sky-star-default: #d9822b;
++  --bg: #f6d6b0;
++  --card: #fff5e8;
++  --ink: #2e2420;
++  --muted: #6d5548;
++  --line: #3a2c25;
++  --accent: #e2643c;
++  --accent-soft: #fbd9c6;
++  --on-accent: #fffaf4;
++  --short: #2f9e74;
++  --short-soft: #c4ecd9;
++  --long: #f09a1f;
++  --long-soft: #fde3b0;
++  --space-coral: #ea5f43;
++  --space-teal: #2b9b80;
++  --space-blue: #9bc23f;
++  --space-amber: #f5a524;
++  --space-purple: #e26f8f;
++  --sky-center: #fff8ef;
++  --sky-edge: #f6d6b0;
++  --sky-grid: rgba(43, 38, 34, 0.08);
++  --sky-dust: rgba(107, 97, 88, 0.4);
++  --sky-edge-lit: rgba(43, 38, 34, 0.42);
++  --sky-edge-ghost: rgba(43, 38, 34, 0.16);
++  --sky-ghost-star: rgba(43, 38, 34, 0.24);
++  --sky-star-default: #f5a524;
+   --sky-star-core: #ffffff;
+-  --sky-label: rgba(42, 35, 32, 0.62);
+-  --on-accent: #ffffff;
+-  --header-bg: rgba(250, 246, 241, 0.85);
+-  --surface-1: #faf7f3;
+-  --surface-2: #f4ede6;
+-  --surface-3: #f1e9e1;
+-  --surface-4: #ece3da;
+-  --surface-dashed: #fbf8f4;
+-  --border-hover: #e2d6cb;
+-  --placeholder: #b3a69c;
+-  --error: #a63726;
+-  --success: #1e6b5b;
+-  --success-soft: #e6f5f0;
+-  --overlay: rgba(42, 35, 32, 0.3);
+-  --tooltip-bg: #2a2320;
++  --sky-label: rgba(43, 38, 34, 0.62);
++  --header-bg: rgba(246, 214, 176, 0.9);
++  --surface-1: #fffaf2;
++  --surface-2: #fbe2c6;
++  --surface-3: #f8d2a8;
++  --surface-4: #f3c191;
++  --surface-dashed: #fdf0e0;
++  --border-hover: #7a5f50;
++  --placeholder: #8a6f60;
++  --error: #b3261e;
++  --success: #22825c;
++  --success-soft: #c4ecd9;
++  --overlay: rgba(43, 38, 34, 0.3);
++  --tooltip-bg: #2e2420;
+   --tooltip-ink: #ffffff;
+   --tooltip-muted: rgba(255, 255, 255, 0.78);
+-  --tooltip-shadow: 0 6px 18px rgba(42, 35, 32, 0.18);
+-  --shadow-sm: 0 1px 3px rgba(42, 35, 32, 0.1);
+-  --shadow-md: 0 1px 4px rgba(42, 35, 32, 0.1);
+-  --shadow-lg: 0 24px 60px rgba(42, 35, 32, 0.2);
+-  --shadow: 0 1px 2px rgba(42, 35, 32, 0.04), 0 10px 30px rgba(42, 35, 32, 0.06);
++  --tooltip-shadow: 0 6px 18px rgba(43, 38, 34, 0.18);
++  --shadow-sm: 0 1px 3px rgba(43, 38, 34, 0.1);
++  --shadow-md: 0 1px 4px rgba(43, 38, 34, 0.1);
++  --shadow-lg: 0 24px 60px rgba(43, 38, 34, 0.2);
++  --accent-strong: #c2482a;
++  --radius: 18px;
++  --accent-strong: #c2482a;
++  --shadow: 0 1px 2px rgba(58,44,37,0.08), 0 10px 30px rgba(58,44,37,0.14);
+ }
+ 
+ * {
+@@ -212,7 +165,6 @@ a {
+   gap: 12px;
+ }
+ 
+-.theme-toggle,
+ .settings-btn {
+   display: inline-flex;
+   align-items: center;
+@@ -228,19 +180,16 @@ a {
+   transition: background 0.15s, color 0.15s, border-color 0.15s;
+ }
+ 
+-.theme-toggle:hover,
+ .settings-btn:hover {
+   background: var(--surface-3);
+   color: var(--ink);
+ }
+ 
+-.theme-toggle:focus-visible,
+ .settings-btn:focus-visible {
+   outline: 2px solid var(--accent);
+   outline-offset: 2px;
+ }
+ 
+-.theme-toggle svg,
+ .settings-btn svg {
+   display: block;
+   width: 17px;
+@@ -1194,12 +1143,13 @@ a {
+ 
+ .focus-layout {
+   display: grid;
+-  grid-template-columns: minmax(260px, 320px) minmax(0, 480px) minmax(260px, 320px);
+-  grid-template-areas: "tasks timer .";
++  grid-template-columns: minmax(240px, 300px) minmax(0, 480px) minmax(240px, 300px);
++  grid-template-areas: "tasks timer streak";
+   justify-content: space-between;
+   align-items: start;
+ }
+ 
++.streak { grid-area: streak; position: sticky; top: 86px; align-self: start; }
+ .focus-main {
+   grid-area: timer;
+   min-width: 0;
+@@ -1960,20 +1910,6 @@ a {
+   }
+ }
+ 
+-/* Rose window */
+-.rose { text-align: center; --glass-plain: #d9c7a3; }
+-.rose-goal, .rose-detail { color: var(--muted); margin: 4px 0; min-height: 1.5em; }
+-.rose-art { display: block; width: 100%; max-width: 420px; margin: 12px auto; }
+-.rose-frame { fill: none; stroke: var(--line); stroke-width: 5; }
+-.rose-pane { fill: var(--surface-1); stroke: var(--line); stroke-width: 3.5; stroke-linejoin: round; }
+-.rose-pane.lit { stroke: #0d0a09; cursor: pointer; }
+-.rose-pane.lit:hover, .rose-pane.lit:focus-visible, .rose-pane.selected { filter: brightness(1.25); outline: none; stroke: var(--ink); }
+-.rose-pane.next { stroke: var(--accent); stroke-dasharray: 7 6; }
+-.rose-hub { fill: var(--surface-4); stroke: #0d0a09; stroke-width: 3; }
+-.rose-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+-.rose-shelf button { background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); padding: 8px; cursor: pointer; }
+-.rose-shelf button[aria-pressed="true"] { border-color: var(--accent); }
+-.rose-shelf svg { display: block; width: 64px; height: 64px; }
+ 
+ /* Footer */
+ .site-footer {
+@@ -2229,7 +2165,7 @@ a {
+ @media (max-width: 1080px) {
+   .focus-layout {
+     grid-template-columns: minmax(240px, 280px) minmax(0, 480px);
+-    grid-template-areas: "tasks timer";
++    grid-template-areas: "tasks timer" "streak streak";
+     justify-content: center;
+     gap: 24px;
+   }
+@@ -2240,6 +2176,7 @@ a {
+     grid-template-columns: minmax(0, 480px);
+     grid-template-areas:
+       "timer"
++      "streak"
+       "tasks";
+     justify-content: center;
+     gap: 0;
+@@ -2286,7 +2223,6 @@ a {
+     gap: 6px;
+   }
+ 
+-  .theme-toggle,
+   .settings-btn {
+     width: 32px;
+     height: 32px;
+@@ -2378,3 +2314,59 @@ a {
+ 
+ 
+ }
++
++/* Tide streak calendar */
++.streak { display: flex; flex-direction: column; gap: 12px; }
++.streak-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
++.streak-head h2 { margin: 0; }
++.streak-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
++.streak-count { text-align: right; line-height: 1; }
++.streak-num { display: block; font-size: 2.6rem; font-weight: 800; color: var(--accent); }
++.streak-unit { font-size: 0.85rem; color: var(--muted); }
++.streak-note { margin: 0; color: var(--muted); font-size: 0.92rem; }
++.streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
++.streak-wd { font-size: 0.7rem; color: var(--muted); text-align: center; font-weight: 700; }
++.streak-pad { aspect-ratio: 1; }
++.streak-day { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: var(--surface-2); font-size: 0.8rem; color: var(--muted); }
++.streak-day.future { opacity: 0.45; }
++.streak-day.today { outline: 2px dashed var(--accent); outline-offset: 2px; color: var(--ink); }
++.streak-day.active { color: var(--ink); background: var(--short-soft); }
++.streak-day.linked::before { content: ""; position: absolute; right: 50%; top: 50%; width: 50%; height: 6px; margin-top: -3px; background: var(--short); border-radius: 3px; z-index: 0; }
++.streak-num-day { position: relative; z-index: 1; }
++.streak-pearl { position: absolute; width: 60%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, var(--short) 70%); box-shadow: 0 3px 8px rgba(6,122,109,.35); opacity: 0.95; }
++.streak-foot { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
++.streak-foot strong { color: var(--ink); }
++
++/* Retro panel styling, using the palette above */
++body { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); color: var(--ink); }
++.card, .timer, .task-sidebar, .streak {
++  background: var(--card);
++  border: 2px solid var(--line);
++  border-radius: 18px;
++  box-shadow: 0 6px 0 var(--line);
++  color: var(--ink);
++}
++.btn, .btn.primary, .btn.ghost, .space-new-btn, .space-add-btn, .range-tab, .mode-tab {
++  background: var(--surface-1);
++  color: var(--ink);
++  border: 2px solid var(--line);
++  border-radius: 10px;
++  box-shadow: none;
++  font-weight: 700;
++}
++.btn:hover, .mode-tab:hover { background: var(--surface-3); }
++.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--line); }
++.btn.primary:hover { background: var(--accent-strong); }
++.btn.primary:active { transform: translateY(2px); }
++.mode-tab[aria-selected="true"], .range-tab[aria-selected="true"] { background: var(--short); color: var(--on-accent); border-color: var(--short); }
++.streak-day { border: 2px solid var(--line); }
++.streak-day.active { background: var(--short-soft); }
++.streak-num { color: var(--accent); }
++.streak-foot { border-top-color: var(--line); }
++input, select, textarea {
++  background: var(--surface-2) !important;
++  color: var(--ink) !important;
++  border: 2px solid var(--line) !important;
++  border-radius: 10px;
++}
++input::placeholder { color: var(--placeholder); }
+diff --git a/app/layout.tsx b/app/layout.tsx
+index d85612c..18ab471 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -14,11 +14,6 @@ export default function RootLayout({
+   return (
+     <html lang="en" suppressHydrationWarning>
+       <head>
+-        <script
+-          dangerouslySetInnerHTML={{
+-            __html: `try{var t=localStorage.getItem("pomodoro.theme.v1");if(t!=="light"&&t!=="dark"){t="dark";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}`,
+-          }}
+-        />
+       </head>
+       <body>
+         <AuthProvider>
+diff --git a/components/Nav.tsx b/components/Nav.tsx
+index 30c3704..c6fb764 100644
+--- a/components/Nav.tsx
++++ b/components/Nav.tsx
+@@ -11,39 +11,13 @@ const LINKS = [
+   { href: "/progress", label: "Progress" },
+ ];
+ 
+-const THEME_KEY = "pomodoro.theme.v1";
+-type Theme = "light" | "dark";
+-
+ export default function Nav() {
+   const pathname = usePathname();
+   const { ready, configured, user, logout } = useAuth();
+   const [settingsOpen, setSettingsOpen] = useState(false);
+-  const [theme, setTheme] = useState<Theme>("dark");
+   const closeSettings = useCallback(() => setSettingsOpen(false), []);
+   const showSettings = ready && (Boolean(user) || !configured);
+ 
+-  useEffect(() => {
+-    const root = document.documentElement;
+-    let stored: string | null = null;
+-    try {
+-      stored = window.localStorage.getItem(THEME_KEY);
+-    } catch {}
+-    const current: Theme = stored === "light" ? "light" : "dark";
+-    root.dataset.theme = current;
+-    setTheme(current);
+-  }, []);
+-
+-  const toggleTheme = useCallback(() => {
+-    setTheme((current) => {
+-      const next: Theme = current === "dark" ? "light" : "dark";
+-      document.documentElement.dataset.theme = next;
+-      try {
+-        window.localStorage.setItem(THEME_KEY, next);
+-      } catch {}
+-      return next;
+-    });
+-  }, []);
+-
+   useEffect(() => {
+     setSettingsOpen(false);
+   }, [pathname]);
+@@ -72,48 +46,6 @@ export default function Nav() {
+             })}
+           </nav>
+           <div className="header-account">
+-            <button
+-              type="button"
+-              className="theme-toggle"
+-              onClick={toggleTheme}
+-              aria-label={
+-                theme === "dark"
+-                  ? "Switch to light theme"
+-                  : "Switch to dark theme"
+-              }
+-              title={
+-                theme === "dark"
+-                  ? "Switch to light theme"
+-                  : "Switch to dark theme"
+-              }
+-            >
+-              {theme === "dark" ? (
+-                <svg
+-                  viewBox="0 0 24 24"
+-                  fill="none"
+-                  stroke="currentColor"
+-                  strokeWidth="1.8"
+-                  strokeLinecap="round"
+-                  strokeLinejoin="round"
+-                  aria-hidden="true"
+-                >
+-                  <circle cx="12" cy="12" r="4" />
+-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" />
+-                </svg>
+-              ) : (
+-                <svg
+-                  viewBox="0 0 24 24"
+-                  fill="none"
+-                  stroke="currentColor"
+-                  strokeWidth="1.8"
+-                  strokeLinecap="round"
+-                  strokeLinejoin="round"
+-                  aria-hidden="true"
+-                >
+-                  <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
+-                </svg>
+-              )}
+-            </button>
+             {showSettings ? (
+               <button
+                 type="button"
+diff --git a/components/ProgressView.tsx b/components/ProgressView.tsx
+index 3a15c3a..1cd569d 100644
+--- a/components/ProgressView.tsx
++++ b/components/ProgressView.tsx
+@@ -26,7 +26,6 @@ import {
+   type Space,
+ } from "@/lib/spaces";
+ import { useAuth } from "./AuthContext";
+-import RoseWindow from "./RoseWindow";
+ 
+ type DayBucket = {
+   key: string;
+@@ -578,11 +577,6 @@ export default function ProgressView() {
+     <div className="progress">
+       {syncNote}
+ 
+-      <RoseWindow
+-        sessions={sessions ?? []}
+-        tasks={tasks}
+-        spaces={spaces}
+-      />
+ 
+       <div className="stats">
+         <div className="stat">
+diff --git a/components/RoseWindow.tsx b/components/RoseWindow.tsx
+deleted file mode 100644
+index 0ec0a84..0000000
+--- a/components/RoseWindow.tsx
++++ /dev/null
+@@ -1,138 +0,0 @@
+-"use client";
+-
+-import { useState } from "react";
+-import Link from "next/link";
+-import { plural } from "@/lib/format";
+-import type { FocusSession } from "@/lib/sessions";
+-import type { Space } from "@/lib/spaces";
+-import type { Task } from "@/lib/tasks";
+-
+-// Rings from the centre out: [pane count, inner radius, outer radius]
+-const RINGS = [[4, 14, 62], [8, 62, 122], [12, 122, 184]] as const;
+-
+-function point(r: number, turn: number) {
+-  const a = turn * Math.PI * 2 - Math.PI / 2;
+-  return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+-}
+-
+-const PANES = RINGS.flatMap(([count, inner, outer]) =>
+-  Array.from({ length: count }, (_, i) => {
+-    const a = i / count;
+-    const b = (i + 1) / count;
+-    return `M${point(inner, a)} L${point(outer, a)} A${outer} ${outer} 0 0 1 ${point(outer, b)} L${point(inner, b)} A${inner} ${inner} 0 0 0 ${point(inner, a)}Z`;
+-  })
+-);
+-const SIZE = PANES.length;
+-
+-export default function RoseWindow({
+-  sessions,
+-  tasks,
+-  spaces,
+-}: {
+-  sessions: FocusSession[];
+-  tasks: Task[];
+-  spaces: Space[];
+-}) {
+-  const [selected, setSelected] = useState<string | null>(null);
+-  const [viewing, setViewing] = useState<number | null>(null);
+-
+-  const done = sessions
+-    .filter((s) => s.completed !== false)
+-    .sort((a, b) => a.completedAt - b.completedAt);
+-  const finished = Math.floor(done.length / SIZE);
+-  const shown = viewing ?? finished;
+-  const panes = done.slice(shown * SIZE, (shown + 1) * SIZE);
+-  const left = SIZE - (done.length % SIZE);
+-
+-  function spaceOf(s: FocusSession) {
+-    const id = s.spaceId ?? tasks.find((t) => t.id === s.taskId)?.spaceId;
+-    return spaces.find((space) => space.id === id);
+-  }
+-  const colorOf = (s: FocusSession) => {
+-    const space = spaceOf(s);
+-    return space ? `var(--space-${space.color})` : "var(--glass-plain)";
+-  };
+-
+-  function describe(s: FocusSession) {
+-    const task = tasks.find((t) => t.id === s.taskId)?.title ?? "Focus session";
+-    const date = new Date(s.completedAt).toLocaleDateString(undefined, {
+-      month: "short",
+-      day: "numeric",
+-    });
+-    return [task, spaceOf(s)?.name, `${s.minutes} min`, date]
+-      .filter(Boolean)
+-      .join(", ");
+-  }
+-  const picked = panes.find((s) => s.id === selected);
+-
+-  return (
+-    <section className="card rose" aria-labelledby="rose-title">
+-      <h2 id="rose-title">
+-        {viewing === null ? `Window ${finished + 1}` : `Window ${viewing + 1}, finished`}
+-      </h2>
+-      <p className="rose-goal">
+-        {viewing !== null
+-          ? "Every pane here is a session you saw through."
+-          : `${plural(left, "session")} until this window is complete.`}
+-      </p>
+-
+-      <svg viewBox="-192 -192 384 384" className="rose-art">
+-        <circle r="189" className="rose-frame" />
+-        {PANES.map((d, i) => {
+-          const s = panes[i];
+-          if (!s) {
+-            const next = viewing === null && i === panes.length;
+-            return <path key={i} d={d} className={next ? "rose-pane next" : "rose-pane"} />;
+-          }
+-          return (
+-            <path
+-              key={s.id}
+-              d={d}
+-              className={s.id === selected ? "rose-pane lit selected" : "rose-pane lit"}
+-              style={{ fill: colorOf(s) }}
+-              role="button"
+-              tabIndex={0}
+-              aria-label={describe(s)}
+-              onClick={() => setSelected(s.id)}
+-              onKeyDown={(e) => {
+-                if (e.key === "Enter" || e.key === " ") {
+-                  e.preventDefault();
+-                  setSelected(s.id);
+-                }
+-              }}
+-            />
+-          );
+-        })}
+-        <circle r="14" className="rose-hub" />
+-      </svg>
+-
+-      <p className="rose-detail" aria-live="polite">
+-        {picked ? (
+-          describe(picked)
+-        ) : done.length === 0 ? (
+-          <Link href="/">Start a timer to fit your first pane</Link>
+-        ) : (
+-          "Select a pane to see the work behind it."
+-        )}
+-      </p>
+-
+-      {finished > 0 ? (
+-        <div className="rose-shelf">
+-          {Array.from({ length: finished }, (_, w) => (
+-            <button key={w} type="button" aria-pressed={viewing === w} onClick={() => setViewing(w)}>
+-              <svg viewBox="-190 -190 380 380" aria-hidden="true">
+-                {done.slice(w * SIZE, (w + 1) * SIZE).map((s, i) => (
+-                  <path key={s.id} d={PANES[i]} style={{ fill: colorOf(s) }} />
+-                ))}
+-              </svg>
+-              Window {w + 1}
+-            </button>
+-          ))}
+-          <button type="button" aria-pressed={viewing === null} onClick={() => setViewing(null)}>
+-            In progress
+-          </button>
+-        </div>
+-      ) : null}
+-    </section>
+-  );
+-}
+diff --git a/components/StreakCalendar.tsx b/components/StreakCalendar.tsx
+new file mode 100644
+index 0000000..3b6aa0f
+--- /dev/null
++++ b/components/StreakCalendar.tsx
+@@ -0,0 +1,179 @@
++"use client";
++
++import { useEffect, useMemo, useState } from "react";
++import { fetchRemoteSessions, loadSessions, SESSIONS_EVENT, type FocusSession } from "@/lib/sessions";
++import { dayKey, formatDuration, plural } from "@/lib/format";
++import { useAuth } from "./AuthContext";
++
++const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
++
++function addDays(d: Date, n: number): Date {
++  const r = new Date(d);
++  r.setDate(r.getDate() + n);
++  return r;
++}
++
++/**
++ * Tide streak: each focus day is a pearl that grows with the time you gave.
++ * Pearls on consecutive days are strung together, so a streak reads as one
++ * unbroken thread across the month.
++ */
++export default function StreakCalendar() {
++  const { ready, user } = useAuth();
++  const [sessions, setSessions] = useState<FocusSession[]>([]);
++
++  useEffect(() => {
++    if (!ready) return;
++    let live = true;
++    const update = () => {
++      if (!user) {
++        setSessions(loadSessions());
++        return;
++      }
++      fetchRemoteSessions()
++        .then((list) => live && setSessions(list))
++        .catch(() => {});
++    };
++    update();
++    window.addEventListener(SESSIONS_EVENT, update);
++    return () => {
++      live = false;
++      window.removeEventListener(SESSIONS_EVENT, update);
++    };
++  }, [ready, user]);
++
++  const data = useMemo(() => {
++    const minutesByDay = new Map<string, number>();
++    for (const s of sessions) {
++      if (s.completed === false) continue;
++      const k = dayKey(s.completedAt);
++      minutesByDay.set(k, (minutesByDay.get(k) ?? 0) + s.minutes);
++    }
++
++    const today = new Date();
++    today.setHours(0, 0, 0, 0);
++    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
++    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
++    const lead = (monthStart.getDay() + 6) % 7;
++
++    // Current streak: count back from today, or from yesterday if today is still empty.
++    let cursor = new Date(today);
++    if (!minutesByDay.has(dayKey(cursor.getTime()))) cursor = addDays(cursor, -1);
++    let streak = 0;
++    while (minutesByDay.has(dayKey(cursor.getTime()))) {
++      streak += 1;
++      cursor = addDays(cursor, -1);
++    }
++
++    // Longest streak across all recorded days.
++    const keys = [...minutesByDay.keys()].sort();
++    let longest = 0;
++    let run = 0;
++    let prev: Date | null = null;
++    for (const k of keys) {
++      const [y, m, d] = k.split("-").map(Number);
++      const date = new Date(y, m - 1, d);
++      run = prev && dayKey(addDays(prev, 1).getTime()) === k ? run + 1 : 1;
++      longest = Math.max(longest, run);
++      prev = date;
++    }
++
++    const activeThisMonth = Array.from({ length: daysInMonth }, (_, i) =>
++      minutesByDay.has(dayKey(addDays(monthStart, i).getTime()))
++    ).filter(Boolean).length;
++
++    return {
++      today,
++      monthStart,
++      daysInMonth,
++      lead,
++      minutesByDay,
++      streak,
++      longest,
++      activeThisMonth,
++    };
++  }, [sessions]);
++
++  const monthName = data.monthStart.toLocaleDateString(undefined, {
++    month: "long",
++    year: "numeric",
++  });
++
++  const cells: Array<{ key: string; day: number | null }> = [];
++  for (let i = 0; i < data.lead; i += 1) cells.push({ key: `pad-${i}`, day: null });
++  for (let d = 1; d <= data.daysInMonth; d += 1) cells.push({ key: `d-${d}`, day: d });
++
++  return (
++    <aside className="card streak" aria-labelledby="streak-title">
++      <div className="streak-head">
++        <div>
++          <h2 id="streak-title">Tide streak</h2>
++          <p className="streak-sub">{monthName}</p>
++        </div>
++        <div className="streak-count" aria-live="polite">
++          <span className="streak-num">{data.streak}</span>
++          <span className="streak-unit">{data.streak === 1 ? "day" : "days"}</span>
++        </div>
++      </div>
++
++      <p className="streak-note">
++        {data.streak > 0
++          ? `Keep the thread going. Focus today to add pearl ${data.streak + 1}.`
++          : "Finish a session today to start your first thread."}
++      </p>
++
++      <div className="streak-grid" role="grid" aria-label={`Focus days in ${monthName}`}>
++        {WEEKDAYS.map((w) => (
++          <span key={w} className="streak-wd" aria-hidden="true">
++            {w}
++          </span>
++        ))}
++        {cells.map((cell) => {
++          if (cell.day === null) return <span key={cell.key} className="streak-pad" aria-hidden="true" />;
++          const date = addDays(data.monthStart, cell.day - 1);
++          const k = dayKey(date.getTime());
++          const minutes = data.minutesByDay.get(k) ?? 0;
++          const isToday = date.getTime() === data.today.getTime();
++          const isFuture = date > data.today;
++          const prevActive = data.minutesByDay.has(dayKey(addDays(date, -1).getTime()));
++          const size = minutes ? Math.min(1, 0.45 + minutes / 150) : 0;
++          const label = `${date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}: ${
++            minutes ? `${formatDuration(minutes)} focused` : "no focus"
++          }`;
++          return (
++            <span
++              key={cell.key}
++              className={[
++                "streak-day",
++                minutes ? "active" : "",
++                isToday ? "today" : "",
++                isFuture ? "future" : "",
++                minutes && prevActive ? "linked" : "",
++              ]
++                .filter(Boolean)
++                .join(" ")}
++              role="gridcell"
++              aria-label={label}
++              title={label}
++              tabIndex={minutes ? 0 : -1}
++            >
++              <span className="streak-num-day" aria-hidden="true">{cell.day}</span>
++              {minutes ? (
++                <span className="streak-pearl" style={{ transform: `scale(${size})` }} aria-hidden="true" />
++              ) : null}
++            </span>
++          );
++        })}
++      </div>
++
++      <div className="streak-foot">
++        <span>
++          <strong>{data.longest}</strong> best {data.longest === 1 ? "day" : "days"}
++        </span>
++        <span>
++          {plural(data.activeThisMonth, "day")} this month
++        </span>
++      </div>
++    </aside>
++  );
++}
+diff --git a/components/Timer.tsx b/components/Timer.tsx
+index 1a8450b..f7594fb 100644
+--- a/components/Timer.tsx
++++ b/components/Timer.tsx
+@@ -22,6 +22,7 @@ import {
+ } from "@/lib/spaces";
+ import { formatClock, plural } from "@/lib/format";
+ import { useAuth } from "./AuthContext";
++import StreakCalendar from "./StreakCalendar";
+ 
+ type Mode = "focus" | "short" | "long";
+ 
+@@ -622,6 +623,7 @@ export default function Timer() {
+         </div>
+       </div>
+ 
++      <StreakCalendar />
+       <aside className="card task-sidebar" aria-labelledby="tasks-title">
+         <div className="space-head">
+           <h2 id="spaces-title">Spaces</h2>
