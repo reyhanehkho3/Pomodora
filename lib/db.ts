@@ -170,6 +170,13 @@ export async function ensureSchema(): Promise<boolean> {
         ON auth_sessions (user_id)
       `);
       await pool.query(`
+        CREATE TABLE IF NOT EXISTS rate_limits (
+          key TEXT PRIMARY KEY,
+          count INTEGER NOT NULL,
+          reset_at BIGINT NOT NULL
+        )
+      `);
+      await pool.query(`
         INSERT INTO spaces (id, user_id, name, color, created_at)
         SELECT gen_random_uuid()::text,
                u.id,

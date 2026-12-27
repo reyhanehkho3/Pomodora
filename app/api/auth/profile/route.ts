@@ -6,7 +6,7 @@ import {
   normalizeUsername,
   verifyPassword,
 } from "@/lib/auth";
-import { getCurrentUser } from "@/lib/server-auth";
+import { getCurrentTokenHash, getCurrentUser } from "@/lib/server-auth";
 import { isUniqueViolation, jsonError, readJson } from "@/lib/api";
 import type { Pool } from "pg";
 
@@ -112,6 +112,11 @@ export async function PATCH(request: Request) {
         passwordHash,
         user.id,
       ]);
+      // Log out every other device.
+      await pool.query(
+        "DELETE FROM auth_sessions WHERE user_id = $1 AND token_hash <> $2",
+        [user.id, (await getCurrentTokenHash()) ?? ""]
+      );
       return Response.json({
         user: {
           id: user.publicId,
