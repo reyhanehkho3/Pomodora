@@ -8,6 +8,7 @@ import {
 } from "@/lib/auth";
 import { createSession } from "@/lib/server-auth";
 import { isUniqueViolation, jsonError, readJson } from "@/lib/api";
+import { clientIp, tooManyAttempts } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   if (!isDbConfigured()) {
@@ -36,6 +37,10 @@ export async function POST(request: Request) {
     await ensureSchema();
     const pool = getPool();
     if (!pool) return jsonError("Accounts aren't set up on this server yet.", 503);
+
+    if (await tooManyAttempts(pool, `register:${clientIp(request)}`, 10, 60 * 60 * 1000)) {
+      return jsonError("Too many sign-ups from this network. Try again later.", 429);
+    }
 
     const existing = await pool.query(
       `SELECT username, email

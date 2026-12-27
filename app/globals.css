@@ -74,7 +74,6 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding-bottom: 48px;
 }
 
 button {
@@ -1916,11 +1915,7 @@ a {
 
 /* Footer */
 .site-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 9;
+  margin-top: auto;
   border-top: 1px solid var(--line);
   background: var(--header-bg);
   backdrop-filter: blur(8px);

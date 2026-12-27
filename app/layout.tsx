@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Nav from "@/components/Nav";
 import { AuthProvider } from "@/components/AuthContext";
+import { TimerProvider } from "@/components/TimerProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,16 +18,18 @@ export default function RootLayout({
       </head>
       <body>
         <AuthProvider>
-          <Nav />
-          <main className="container main">{children}</main>
-          <footer className="site-footer">
-            <div className="container footer-inner">
-              <p className="footer-copy">
-                © {new Date().getFullYear()} Reyhaneh Khosravi · Pomodora. All
-                rights reserved.
-              </p>
-            </div>
-          </footer>
+          <TimerProvider>
+            <Nav />
+            <main className="container main">{children}</main>
+            <footer className="site-footer">
+              <div className="container footer-inner">
+                <p className="footer-copy">
+                  © {new Date().getFullYear()} Reyhaneh Khosravi · Pomodora. All
+                  rights reserved.
+                </p>
+              </div>
+            </footer>
+          </TimerProvider>
         </AuthProvider>
       </body>
     </html>

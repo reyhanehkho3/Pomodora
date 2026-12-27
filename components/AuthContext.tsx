@@ -65,6 +65,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
+      const timer = JSON.parse(localStorage.getItem("pomodoro.timer.v1") ?? "null");
+      if (timer?.running && !window.confirm("A timer is running. Log out and discard it?")) {
+        return;
+      }
+    } catch {
+      // Unreadable timer data: nothing to protect.
+    }
+    try {
       await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "same-origin",
@@ -72,6 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Still clear the client state.
     }
+    window.dispatchEvent(new Event("pomodoro:logout"));
     setUserState(null);
   }, []);
 

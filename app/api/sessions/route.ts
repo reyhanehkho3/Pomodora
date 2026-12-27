@@ -65,7 +65,12 @@ export async function POST(request: Request) {
     const completed =
       typeof body.completed === "boolean" ? body.completed : true;
 
-    const taskId =
+    // Another account is logged in: keep the session queued for its owner.
+    if (typeof body.ownerId === "string" && body.ownerId !== user.publicId) {
+      return jsonError("This session belongs to another account.", 409);
+    }
+
+    let taskId =
       typeof body.taskId === "string" && body.taskId.trim()
         ? body.taskId.trim()
         : null;
@@ -76,9 +81,10 @@ export async function POST(request: Request) {
         [taskId, user.id]
       );
       if (task.rows.length === 0) {
-        return jsonError("That task no longer exists.", 400);
+        // Keep the focus time even if the task is gone.
+        taskId = null;
       }
-      taskSpaceId = task.rows[0].space_id
+      taskSpaceId = task.rows[0]?.space_id
         ? String(task.rows[0].space_id)
         : null;
     }
@@ -93,16 +99,28 @@ export async function POST(request: Request) {
         [spaceId, user.id]
       );
       if (space.rows.length === 0) {
-        return jsonError("That space no longer exists.", 400);
+        spaceId = null;
       }
     }
 
-    const id = randomUUID();
-    const completedAt = Date.now();
+    // The client id makes retries and second tabs harmless.
+    const id =
+      typeof body.id === "string" && /^[0-9a-f-]{36}$/i.test(body.id)
+        ? body.id
+        : randomUUID();
+    const now = Date.now();
+    const requested = Number(body.completedAt);
+    const completedAt =
+      Number.isInteger(requested) &&
+      requested <= now &&
+      requested > now - 30 * 24 * 60 * 60 * 1000
+        ? requested
+        : now;
     await pool.query(
       `INSERT INTO focus_sessions
          (id, user_id, minutes, completed_at, task_id, space_id, completed)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (id) DO NOTHING`,
       [id, user.id, minutes, completedAt, taskId, spaceId, completed]
     );
 
