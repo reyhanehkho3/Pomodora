@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Nav from "@/components/Nav";
 import { AuthProvider } from "@/components/AuthContext";
+import AppShell from "@/components/AppShell";
 import { TimerProvider } from "@/components/TimerProvider";
 import "./globals.css";
 
@@ -20,7 +21,9 @@ export default function RootLayout({
         <AuthProvider>
           <TimerProvider>
             <Nav />
-            <main className="container main">{children}</main>
+            <main className="container main">
+              <AppShell>{children}</AppShell>
+            </main>
             <footer className="site-footer">
               <div className="container footer-inner">
                 <p className="footer-copy">

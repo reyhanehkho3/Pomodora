@@ -1144,14 +1144,17 @@ a {
   display: grid;
   grid-template-columns: minmax(240px, 300px) minmax(0, 480px) minmax(240px, 300px);
   grid-template-areas: "tasks timer streak";
-  grid-template-columns: minmax(240px, 300px) minmax(0, 480px) minmax(240px, 300px);
-  grid-template-areas: "tasks timer streak";
   justify-content: space-between;
   align-items: start;
 }
 
-.streak { grid-area: streak; position: sticky; top: 86px; align-self: start; }
-.streak { grid-area: streak; position: sticky; top: 86px; align-self: start; }
+.streak {
+  grid-area: streak;
+  position: sticky;
+  top: 86px;
+  align-self: start;
+}
+
 .focus-main {
   grid-area: timer;
   min-width: 0;
@@ -2164,7 +2167,6 @@ a {
   .focus-layout {
     grid-template-columns: minmax(240px, 280px) minmax(0, 480px);
     grid-template-areas: "tasks timer" "streak streak";
-    grid-template-areas: "tasks timer" "streak streak";
     justify-content: center;
     gap: 24px;
   }
@@ -2175,7 +2177,6 @@ a {
     grid-template-columns: minmax(0, 480px);
     grid-template-areas:
       "timer"
-      "streak"
       "streak"
       "tasks";
     justify-content: center;
@@ -2420,5 +2421,376 @@ input::placeholder { color: var(--placeholder); }
   .streak-day.fresh.linked::before,
   .streak-day.fresh::after {
     animation: none !important;
+  }
+}
+
+/* Music dock */
+.music-dock {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.music-dock-panel {
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.music-dock-panel[hidden] {
+  display: none;
+}
+
+.music-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--short);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--line);
+  transition: filter 0.15s, transform 0.08s;
+}
+
+.music-toggle:hover {
+  filter: brightness(0.95);
+}
+
+.music-toggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.music-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 640px) {
+  .music-dock {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+.music-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.music-head h2 {
+  margin: 0 0 4px;
+}
+
+.music-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.music-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--short-soft);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.music-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.music-field select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.music-field select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--short-soft);
+}
+
+.music-field select:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.music-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.music-custom {
+  margin-top: 8px;
+}
+
+.music-custom-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.music-custom-toggle:hover {
+  background: var(--surface-3);
+}
+
+.music-custom-toggle span:last-child {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.music-url-row {
+  display: flex;
+  gap: 8px;
+}
+
+.music-url-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.music-url-row input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--short-soft);
+}
+
+.music-submit {
+  flex: none;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 0 16px;
+  background: var(--short);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s, opacity 0.15s, transform 0.08s;
+}
+
+.music-submit:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.music-submit:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.music-submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.music-msg {
+  margin-top: 10px;
+}
+
+.music-embed {
+  margin-top: 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-1);
+}
+
+.music-embed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.music-empty {
+  margin: 14px 0 0;
+  padding: 18px 14px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface-dashed);
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+
+/* Timer dashboard layout */
+.main:has(> .app-shell.is-timer) {
+  padding-top: 18px;
+  padding-bottom: 16px;
+}
+
+.app-shell.is-timer {
+  display: grid;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  grid-template-columns:
+    minmax(340px, 1fr)
+    minmax(420px, 480px)
+    minmax(340px, 1fr);
+  grid-template-areas:
+    "head head head"
+    "tasks timer music"
+    "tasks timer streak";
+  gap: 20px;
+  align-items: start;
+  justify-content: center;
+}
+
+.app-shell.is-timer .page,
+.app-shell.is-timer .focus-layout {
+  display: contents;
+}
+
+.app-shell.is-timer .page-head {
+  grid-area: head;
+  margin-bottom: 0;
+}
+
+.app-shell.is-timer .focus-main {
+  grid-area: timer;
+  min-width: 0;
+}
+
+.app-shell.is-timer .task-sidebar {
+  grid-area: tasks;
+  position: static;
+  max-height: none;
+  overflow: visible;
+  min-width: 0;
+}
+
+.app-shell.is-timer .streak {
+  grid-area: streak;
+  position: static;
+  align-self: start;
+  min-width: 0;
+}
+
+.app-shell.is-timer .music-dock {
+  grid-area: music;
+  position: static;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.app-shell.is-timer .music-dock-panel {
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  padding: 16px 18px;
+}
+
+.app-shell.is-timer .music-head {
+  margin-bottom: 8px;
+}
+
+.app-shell.is-timer .music-field {
+  margin-bottom: 8px;
+}
+
+.app-shell.is-timer .music-form {
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.app-shell.is-timer .music-embed {
+  margin-top: 10px;
+}
+
+.app-shell.is-timer .streak {
+  padding: 16px 18px;
+  gap: 10px;
+}
+
+.app-shell.is-timer .streak-grid {
+  width: 100%;
+  max-width: 236px;
+  gap: 4px;
+  margin-inline: auto;
+}
+
+.app-shell.is-timer .streak-foot {
+  padding-top: 8px;
+}
+
+@media (max-width: 1200px) {
+  .app-shell.is-timer {
+    max-width: 880px;
+    grid-template-columns: minmax(0, 480px) minmax(280px, 360px);
+    grid-template-areas:
+      "head head"
+      "timer music"
+      "timer tasks"
+      "timer streak";
+  }
+}
+
+@media (max-width: 860px) {
+  .app-shell.is-timer {
+    max-width: 480px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "timer"
+      "music"
+      "tasks"
+      "streak";
+    gap: 20px;
   }
 }
